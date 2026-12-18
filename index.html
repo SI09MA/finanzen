@@ -183,6 +183,12 @@ nav.tabs button.on{color:var(--accent)}
 .prev .bad{color:var(--red)}
 .syncbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:2px 0 4px;padding:4px 0;text-align:left}
 .syncbar b{color:var(--ink);font-weight:650}
+.syncrow{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:2px 0 6px}
+.syncrow .syncbar{flex:1;min-width:0;margin:0}
+.syncbtns{display:flex;gap:6px;flex:none}
+.syncbtns .minibtn{display:flex;align-items:center;gap:5px;padding:7px 11px}
+.syncbtns .minibtn svg{width:16px;height:16px}
+.syncbtns .minibtn.hot{background:var(--amber);color:#fff}
 .syncbar .sdot{width:8px;height:8px;border-radius:4px;background:var(--accent);flex:none}
 .syncbar.warnb .sdot{background:var(--amber)}
 .syncbar .sw{color:var(--amber);font-weight:650}
@@ -545,7 +551,8 @@ function syncBar(){
  if(sy.fileExportAt)c.push({at:sy.fileExportAt,from:sy.lastImportFrom||'anderes Gerät'});
  c.sort((a,b)=>b.at.localeCompare(a.at));
  const ref=[sy.lastExport||'',sy.syncedAt||''].sort().pop();const unsent=db.updatedAt>ref;
- return`<button class="syncbar ${unsent?'warnb':''}" data-act="settings"><span><span class="sdot" style="display:inline-block;margin-right:7px;vertical-align:1px"></span>${c.length?'Letzter Export: <b>'+esc(c[0].from)+'</b> · '+relTime(c[0].at):'Noch nie exportiert'}</span>${unsent?'<span class="sw">Änderungen hier nicht exportiert</span>':''}</button>`;
+ return`<div class="syncrow"><button class="syncbar ${unsent?'warnb':''}" data-act="settings"><span><span class="sdot" style="display:inline-block;margin-right:7px;vertical-align:1px"></span>${c.length?'Letzter Export: <b>'+esc(c[0].from)+'</b> · '+relTime(c[0].at):'Noch nie exportiert'}</span>${unsent?'<span class="sw">Änderungen hier nicht exportiert</span>':''}</button>
+ <div class="syncbtns"><button class="minibtn ${unsent?'hot':''}" data-act="export">${I.up}Sichern</button><button class="minibtn" data-act="import">${I.down}Holen</button></div></div>`;
 }
 function renderWelcome(){
  $tabs.classList.add('hidden');$fab.classList.add('hidden');document.body.classList.add('nonav');
@@ -1149,7 +1156,7 @@ async function doExport(){
  const out={...db,exportedAt:new Date().toISOString(),exportedFrom:deviceName()};delete out.sync;
  const json=JSON.stringify(out);
  const name='Finanzen-Daten.json';
- const markDone=()=>{db.sync.lastExport=new Date().toISOString();lsSet(KEY,JSON.stringify(db));toast('Exportiert');if(sheetEl)settingsSheet()};
+ const markDone=()=>{db.sync.lastExport=new Date().toISOString();lsSet(KEY,JSON.stringify(db));toast('Gesichert');render();if(sheetEl)settingsSheet()};
  try{
   const file=new File([json],name,{type:'application/json'});
   if(isIOS()&&navigator.canShare&&navigator.canShare({files:[file]})){
