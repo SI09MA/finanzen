@@ -262,7 +262,7 @@ const CI={
  _in:svgI('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>')
 };
 const CUSTOM_COLORS=['#c05f3c','#4f6bd8','#a87b12','#7a5195','#2f8f6b','#a04668','#55708a'];
-const CAT_COLORS=['#d9822b','#c05f3c','#d14d7a','#a04668','#8a5cd1','#7a5195','#3b7dd8','#4f6bd8','#2a9d8f','#2f8f6b','#a87b12','#8d8d6e','#6c7a89','#55708a'];
+const CAT_COLORS=['#e0a030','#d9822b','#c05f3c','#d0463b','#b5394f','#d14d7a','#c2569e','#a04668','#a259c9','#8a5cd1','#7a5195','#6658c4','#4f6bd8','#3b7dd8','#2d8fc0','#1f9aa8','#2a9d8f','#2f8f6b','#1f6f54','#5e9a3a','#8a9a2b','#a87b12','#8b6b4a','#8d8d6e','#6c7a89','#55708a','#3e4a56','#7d6f86'];
 Object.assign(CI,{
  Geschenk:svgI('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-1.5-3-5-4-5-1.5S10 8 12 8zm0 0c1.5-3 5-4 5-1.5S14 8 12 8z"/>'),
  Auto:svgI('<path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>'),
@@ -279,7 +279,51 @@ Object.assign(CI,{
  Spenden:svgI('<path d="M12 7.5s-3-4-5.5-2S6 11 12 14c6-3 8-6.5 5.5-8.5S12 7.5 12 7.5z"/><path d="M3 21l4-4h6l3 1"/>'),
  Tier:svgI('<circle cx="6" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 3-4 2-2 1-4 0-4-2z"/>')
 });
-const ICON_IDS=['Essen','Kaffee','Einkauf','Schule','Bildung','Privat','Augenweide','Freizeit','Sport','Musik','Abos','Handy','Kleidung','Geschenk','Auto','Reise','Haus','Gesundheit','Tier','Spenden','Sonstiges','_tag'];
+Object.assign(CI,{
+ Sparschwein:svgI('<path d="M5 11a7 5.5 0 0 1 12-3h2l-.5 2.5A5 5 0 0 1 20 13l-2 1v3h-3v-1.5h-4V17H8v-2.5A5 5 0 0 1 5 11z"/><path d="M9 7.5a3 3 0 0 1 4-1.2"/><circle cx="15.5" cy="10.5" r=".6" fill="currentColor"/><path d="M5 11H3"/>'),
+ Muenzen:svgI('<ellipse cx="9" cy="7" rx="5" ry="2.5"/><path d="M4 7v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7"/><path d="M10 15.5c.9 1.2 3 2 5 2 2.8 0 5-1.1 5-2.5v-4c0-1.4-2.2-2.5-5-2.5"/><path d="M20 11c0 1.4-2.2 2.5-5 2.5"/>'),
+ Geldschein:svgI('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/>'),
+ Euro:svgI('<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/>'),
+ Tresor:svgI('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V10M12 14v1.5M8.5 12H10M14 12h1.5M6 20v1.5M18 20v1.5"/>'),
+ Bank:svgI('<path d="M3 9l9-5 9 5M4 9h16M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>'),
+ Karte:svgI('<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'),
+ Geldboerse:svgI('<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/>'),
+ Aktien:svgI('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
+ Prozent:svgI('<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>'),
+ Ziel:svgI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
+ Stern:svgI('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
+ Schirm:svgI('<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v7a2 2 0 0 1-4 0M12 3v0"/>'),
+ Schloss:svgI('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>'),
+ Diamant:svgI('<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 21L9 9M12 21l3-12"/>'),
+ Krone:svgI('<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>'),
+ Rakete:svgI('<path d="M12 2c4 3 5 8 3.5 13h-7C7 10 8 5 12 2z"/><circle cx="12" cy="9" r="1.8"/><path d="M8.5 15L6 19l3-1M15.5 15L18 19l-3-1M10.5 18.5L12 22l1.5-3.5"/>'),
+ Pflanze:svgI('<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/><path d="M8 21h8"/>'),
+ Kalender:svgI('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+ Uhr:svgI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+ Laptop:svgI('<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>'),
+ Spiel:svgI('<rect x="2" y="8" width="20" height="10" rx="5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r=".9" fill="currentColor"/><circle cx="18" cy="14.5" r=".9" fill="currentColor"/>'),
+ Kamera:svgI('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10H3V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'),
+ Pizza:svgI('<path d="M12 21L3 6a15 15 0 0 1 18 0z"/><path d="M4.8 9a12 12 0 0 1 14.4 0"/><circle cx="10" cy="12" r="1" fill="currentColor"/><circle cx="14" cy="14" r="1" fill="currentColor"/>'),
+ Getraenk:svgI('<path d="M6 3h12l-1.5 7a4.5 4.5 0 0 1-9 0z"/><path d="M12 14.5V21M8.5 21h7"/>'),
+ Zug:svgI('<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 14h.01M15 14h.01M8 21l2-4M16 21l-2-4"/>'),
+ Fahrrad:svgI('<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 6h2"/>'),
+ Tanken:svgI('<rect x="4" y="3" width="10" height="18" rx="1.5"/><path d="M4 10h10M14 8l3 2v7a1.5 1.5 0 0 0 3 0v-6l-3-3"/>'),
+ Brief:svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
+ Werkzeug:svgI('<path d="M14.5 6.5a4 4 0 0 1 5 5l-9 9-3-3 9-9z"/><path d="M14 4l-2 2 4 4 2-2"/>'),
+ Medizin:svgI('<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9.9 9.9l4.2 4.2"/>'),
+ Party:svgI('<path d="M4 20l4-12 8 8z"/><path d="M14 4v2M18 6l-1.5 1.5M20 10h-2M15 9l3-3"/>'),
+ Ticket:svgI('<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 0 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>'),
+ Bett:svgI('<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>'),
+ Sonne:svgI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+ Blitz:svgI('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
+ Wlan:svgI('<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".9" fill="currentColor"/>'),
+ Tasche:svgI('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>'),
+ Schere:svgI('<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>'),
+ Buch:svgI('<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/>'),
+ Baby:svgI('<circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10.5 11.5c1 .7 2 .7 3 0M7 21c1-3 2.8-4.5 5-4.5s4 1.5 5 4.5"/>'),
+ Baum:svgI('<path d="M12 21v-5"/><path d="M12 3l6 8h-3l4 5H5l4-5H6z"/>')
+});
+const ICON_IDS=['Sparschwein','Muenzen','Geldschein','Euro','Tresor','Bank','Karte','Geldboerse','Aktien','Prozent','Ziel','Stern','Schirm','Schloss','Diamant','Krone','Rakete','Pflanze','Baum','Kalender','Uhr','Essen','Kaffee','Einkauf','Schule','Bildung','Privat','Augenweide','Freizeit','Sport','Musik','Abos','Handy','Kleidung','Geschenk','Auto','Reise','Haus','Gesundheit','Tier','Spenden','Laptop','Spiel','Kamera','Pizza','Getraenk','Zug','Fahrrad','Tanken','Brief','Werkzeug','Medizin','Party','Ticket','Bett','Sonne','Blitz','Wlan','Tasche','Schere','Buch','Baby','Sonstiges','_tag'];
 /* ---------- Konstanten ---------- */
 const CATS=[
  {k:'Essen',c:'#d9822b'},{k:'Schule',c:'#3b7dd8'},{k:'Privat',c:'#8a5cd1'},
@@ -357,7 +401,16 @@ function workMonth(k){
  let h=0,p=0,days=0;list.forEach(s=>{const x=shiftHours(s);h+=x;p+=x*db.settings.stundenlohn;if(x>0)days++});
  return{list,h,p,days};
 }
+function pots(){return db.settings.pots=db.settings.pots||[]}
+function potOf(id){return pots().find(p=>p.id===id)}
+function refLabel(r){if(r==='giro')return'Girokonto';if(r==='bar')return'Bar';const p=r&&r.startsWith('pot:')?potOf(r.slice(4)):null;return p?p.name:'Gelöschter Topf'}
+function potFlows(id,from,to){// Summe Zu- und Abflüsse in Monaten from..to (inkl.)
+ let v=0;Object.keys(db.budget).forEach(m=>{if(m>=from&&m<=to){const b=db.budget[m];v+=(+((b.pots||{})[id])||0)+(b.sparenTopf===id?+b.sparen||0:0)+(b.leerungTopf===id?+b.leerung||0:0)}});
+ db.entries.forEach(e=>{if(e.richtung==='Um'&&e.date){const m=e.date.slice(0,7);if(m>=from&&m<=to){if(e.nach==='pot:'+id)v+=+e.betrag||0;if(e.von==='pot:'+id)v-=+e.betrag||0}}});
+ return v}
+function potBalance(id,k){const p=potOf(id);return (p?+p.start||0:0)+potFlows(id,'0000-00',k)}
 function B(k){const b=db.budget[k];const o={};BUDGET_FIELDS.forEach(f=>o[f]=b?(+b[f]||0):0);
+ o.pots=(b&&b.pots)||{};o.potSum=Object.values(o.pots).reduce((a,x)=>a+(+x||0),0);o.sparenTopf=b?b.sparenTopf||'':'';o.leerungTopf=b?b.leerungTopf||'':'';
  o.zeroImGiro=b?!!b.zeroImGiro:false;o.exists=!!b;o.gehaltAus=b?b.gehaltAus||'':'';o.barNotiz=b?b.barNotiz||'':'';o.sonstigesNotiz=b?b.sonstigesNotiz||'':'';return o}
 function budgetCalc(b){
  const barGesamt=b.familiensteuer+b.hold+b.au+b.bar;
@@ -365,13 +418,14 @@ function budgetCalc(b){
  return{gesamt:b.gehalt+b.taschengeld,barGesamt,fix,
   einzahlung:b.gehalt-barGesamt,
   freiGiro:b.monatsgeld+b.sonstiges+b.taschengeld-fix,
-  probe:b.gehalt>0?b.gehalt-barGesamt-b.sparen-b.monatsgeld-b.sonstiges-(b.zeroImGiro?0:b.zero):null};
+  probe:b.gehalt>0?b.gehalt-barGesamt-b.sparen-b.monatsgeld-b.sonstiges-(b.zeroImGiro?0:b.zero)-(b.potSum||0):null};
 }
-const isTransfer=e=>e.kategorie==='Auszahlung'||e.kategorie==='Einzahlung';
+const isTransfer=e=>e.richtung==='Um'||e.kategorie==='Auszahlung'||e.kategorie==='Einzahlung';
 function entrySums(list){
- const s={ecRein:0,ecRaus:0,barRein:0,barRaus:0,aus:0,ein:0};
+ const s={ecRein:0,ecRaus:0,barRein:0,barRaus:0,aus:0,ein:0,gIn:0,gOut:0,bIn:0,bOut:0};
  list.forEach(e=>{const v=+e.betrag||0;
-  if(e.kategorie==='Auszahlung')s.aus+=v;else if(e.kategorie==='Einzahlung')s.ein+=v;
+  if(e.richtung==='Um'){if(e.von==='giro')s.gOut+=v;if(e.nach==='giro')s.gIn+=v;if(e.von==='bar')s.bOut+=v;if(e.nach==='bar')s.bIn+=v}
+  else if(e.kategorie==='Auszahlung')s.aus+=v;else if(e.kategorie==='Einzahlung')s.ein+=v;
   else if(e.konto==='EC'){if(e.richtung==='Rein')s.ecRein+=v;else s.ecRaus+=v}
   else{if(e.richtung==='Rein')s.barRein+=v;else s.barRaus+=v}});
  return s;
@@ -380,17 +434,19 @@ function overview(k){
  const b=B(k),bc=budgetCalc(b),st=db.settings;
  const mon=db.entries.filter(e=>inMonth(e.date,k));
  const s=entrySums(mon);
- const giroRein=b.monatsgeld+b.sonstiges+b.taschengeld+s.ecRein+s.ein;
- const giroRaus=bc.fix+s.ecRaus+s.aus;
+ const giroRein=b.monatsgeld+b.sonstiges+b.taschengeld+s.ecRein+s.ein+s.gIn;
+ const giroRaus=bc.fix+s.ecRaus+s.aus+s.gOut;
  const sparRein=b.sparen+b.leerung;
  let sparStand=st.startSpar,barBudget=0;
  Object.keys(db.budget).forEach(m=>{if(m<=k){const x=B(m);sparStand+=x.sparen+x.leerung;barBudget+=x.bar}});
+ let sparReinX=sparRein;const usePots=pots().length>0;
+ if(usePots){sparStand=pots().reduce((a,p)=>a+potBalance(p.id,k),0);sparReinX=pots().reduce((a,p)=>a+potFlows(p.id,k,k),0)}
  const upto=db.entries.filter(e=>e.date&&e.date.slice(0,7)<=k);
  const su=entrySums(upto);
- const barRein=b.bar+s.barRein+s.aus, barRaus=s.barRaus+s.ein;
- const barStand=st.startBar+barBudget+su.barRein+su.aus-su.barRaus-su.ein;
+ const barRein=b.bar+s.barRein+s.aus+s.bIn, barRaus=s.barRaus+s.ein+s.bOut;
+ const barStand=st.startBar+barBudget+su.barRein+su.aus+su.bIn-su.barRaus-su.ein-su.bOut;
  const cats=allCats().map(c=>({...c,v:mon.filter(e=>e.richtung==='Raus'&&e.kategorie===c.k).reduce((a,e)=>a+(+e.betrag||0),0)}));
- return{b,bc,giroRein,giroRaus,giroUebrig:giroRein-giroRaus,sparRein,sparStand,barRein,barRaus,barStand,
+ return{b,bc,giroRein,giroRaus,giroUebrig:giroRein-giroRaus,sparRein:sparReinX,usePots,sparStand,barRein,barRaus,barStand,
   gesamt:giroRein-giroRaus+sparStand,cats,catSum:cats.reduce((a,c)=>a+c.v,0),
   raus:mon.filter(e=>e.richtung==='Raus'&&!isTransfer(e)).reduce((a,e)=>a+(+e.betrag||0),0)};
 }
@@ -439,9 +495,10 @@ function viewHome(){
  <div class="card acct"><div class="name"><span class="dot" style="background:#d9822b"></span>Bar</div>
   <div class="big ${o.barStand<0?'neg':''}">${eur(o.barStand)}</div>
   <div class="mini"><span>Rein</span><span>${eur(o.barRein)}</span></div><div class="mini"><span>Raus</span><span>${eur(o.barRaus)}</span></div></div></div>`;
- h+=`<div class="card acct"><div class="name"><span class="dot" style="background:var(--accent)"></span>Sparkonto</div>
-  <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="big">${eur(o.sparStand)}</div><div class="pos" style="font-weight:650">+ ${eur(o.sparRein)} diesen Monat</div></div></div>`;
+ h+=`<div class="card acct"><div class="name"><span class="dot" style="background:var(--accent)"></span>Sparkonto${o.usePots?'<span class="note" style="margin:0 0 0 auto;font-weight:500">Summe deiner Töpfe</span>':''}</div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="big">${eur(o.sparStand)}</div><div class="${o.sparRein<0?'neg':'pos'}" style="font-weight:650">${o.sparRein<0?'− ':'+ '}${eur(Math.abs(o.sparRein))} diesen Monat</div></div></div>`;
  const max=Math.max(...o.cats.map(c=>c.v),1);
+ h+=potsCard(ui.month);
  h+=`</div><div>`;
  h+=`<div class="card bars"><h3>Ausgaben ${MONATE[+ui.month.slice(5)-1]}</h3>`;
  if(o.catSum===0)h+=`<div class="note" style="margin:0">Noch keine Ausgaben in diesem Monat.</div>`;
@@ -457,6 +514,19 @@ function viewHome(){
  return h;
 }
 
+function potsDash(k,title){
+ const ps=pots();if(!ps.length)return potsCard(k,title);
+ const rows=ps.map(p=>({p,v:potBalance(p.id,k)})).sort((a,b)=>b.v-a.v),mx=Math.max(...rows.map(r=>Math.abs(r.v)),1);
+ return`<div class="card bars"><h3>${title}</h3>${rows.map(r=>`<div class="b"><div class="bt"><span style="display:flex;align-items:center;gap:8px"><span style="color:${r.p.c};display:flex">${CI[r.p.i]||CI.Sparschwein}</span>${esc(r.p.name)}</span><span>${eur(r.v)}</span></div><div class="track"><div class="fill" style="width:${Math.max(0,r.v)/mx*100}%;background:${r.p.c}"></div></div></div>`).join('')}<div class="sum"><span>Summe</span><span>${eur(rows.reduce((a,r)=>a+r.v,0))}</span></div></div>`;
+}
+function potsCard(k,title){
+ const ps=pots();
+ if(!ps.length)return`<div class="card"><h3>${title||'Töpfe'}</h3><div class="note" style="margin:0 0 10px">Leg deine Spartöpfe an, z. B. Sparen, Offen, Ziele oder Au. Dann siehst du hier, wie viel in jedem liegt.</div><button class="btn sec" data-act="new-pot">${I.plus} Ersten Topf anlegen</button></div>`;
+ const rows=ps.map(p=>({p,v:potBalance(p.id,k),d:potFlows(p.id,k,k)}));
+ return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">${title||'Töpfe'}</h3><button class="minibtn" data-act="new-pot">+ Topf</button></div>
+ <div style="margin-top:6px">${rows.map(r=>`<button class="li" data-act="edit-pot" data-id="${r.p.id}" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="ic" style="background:${r.p.c}22;color:${r.p.c}">${CI[r.p.i]||CI.Sparschwein}</div><div class="mid"><div class="t">${esc(r.p.name)}</div><div class="s">${r.d?(r.d>0?'+ ':'− ')+eur(Math.abs(r.d))+' diesen Monat':'diesen Monat unverändert'}</div></div><div class="amt ${r.v<0?'neg':''}">${eur(r.v)}</div></button>`).join('')}</div>
+ <div class="sum"><span>Summe Töpfe</span><span>${eur(rows.reduce((a,r)=>a+r.v,0))}</span></div></div>`;
+}
 /* ---------- Ansicht: Arbeit ---------- */
 function viewWork(){
  const w=workMonth(ui.month),st=db.settings;
@@ -493,10 +563,11 @@ function viewBudget(){
   <div class="prog"><div style="width:${nDone/cl.length*100}%"></div></div>
   <div style="font-size:14px;color:var(--ink2)">${next?'Als Nächstes: <b style="color:var(--ink)">'+next.t+'</b>'+(next.vz?' · '+next.vz:''):'✓ Alles erledigt'}</div></button>`;
  h+=`</div><div>`;
+ if(pots().length&&((b.sparen&&!b.sparenTopf)||(b.leerung&&!b.leerungTopf)))h+=`<button class="warn" data-act="edit-budget">${I.alert}<span><b>${b.sparen&&!b.sparenTopf?'Sparen':'Leerung'} ist keinem Topf zugeordnet.</b><br>Dann zählt es im Sparkonto nicht mit. Tippen und unter „Verteilen“ einen Topf wählen.</span></button>`;
  h+=`<div class="card flow"><h3>Bar behalten</h3>${row('Familiensteuer',b.familiensteuer)}${row('Hold',b.hold)}${row('Au',b.au)}${row('Bar ins Portemonnaie'+(b.barNotiz?' ('+esc(b.barNotiz)+')':''),b.bar)}
   <div class="r tot"><span>Bar gesamt</span><span>${eur(c.barGesamt)}</span></div></div>`;
  h+=`<div class="card flow"><h3>Aufs Konto</h3><div class="r"><span>Einzahlen</span><span>${eur(c.einzahlung)}</span></div>
-  ${row('→ Sparkonto',b.sparen)}${row('→ Monatsgeld (Giro)',b.monatsgeld)}${!b.zeroImGiro?row('→ Zero',b.zero):''}${row('→ Sonstiges'+(b.sonstigesNotiz?' ('+esc(b.sonstigesNotiz)+')':''),b.sonstiges)}
+  ${row('→ Sparkonto'+(b.sparenTopf&&potOf(b.sparenTopf)?' ('+esc(potOf(b.sparenTopf).name)+')':''),b.sparen)}${Object.entries(b.pots).map(([id,x])=>row('→ Topf '+esc(refLabel('pot:'+id)),+x)).join('')}${row('→ Monatsgeld (Giro)',b.monatsgeld)}${!b.zeroImGiro?row('→ Zero',b.zero):''}${row('→ Sonstiges'+(b.sonstigesNotiz?' ('+esc(b.sonstigesNotiz)+')':''),b.sonstiges)}
   ${b.leerung?`<div class="r"><span>Leerung Vormonat → Sparkonto</span><span>${eur(b.leerung)}</span></div>`:''}</div>`;
  h+=`<div class="card flow"><h3>Girokonto im Monat</h3>${row('Monatsgeld',b.monatsgeld)}${row('Sonstiges',b.sonstiges)}${row('Taschengeld',b.taschengeld)}
   ${row('− Claude',b.claude)}${row('− iCloud',b.icloud)}${b.zeroImGiro?row('− Zero',b.zero):''}
@@ -511,8 +582,8 @@ function entryRow(e){
  const cat=catOf(e.kategorie),tr=isTransfer(e);
  const ic=tr?`<div class="ic" style="background:var(--card2);color:var(--ink2)">${CI._tr}</div>`:cat?`<div class="ic" style="background:${cat.c}22;color:${cat.c}">${catIcon(cat.k)}</div>`:e.kategorie?`<div class="ic" style="background:var(--card2);color:var(--ink2)">${CI._tag}</div>`:`<div class="ic" style="background:var(--accent-soft);color:var(--accent)">${CI._in}</div>`;
  const sign=tr?'':e.richtung==='Rein'?'+ ':'− ';
- const sub=[tr?(e.kategorie==='Auszahlung'?'Abgehoben (Giro → Bar)':'Eingezahlt (Bar → Giro)'):e.kategorie,e.notiz].filter(Boolean).join(' · ');
- return`<button class="li" data-act="edit-entry" data-id="${e.id}">${ic}<div class="mid"><div class="t">${esc(e.was)||esc(e.kategorie)||'Eintrag'}</div><div class="s">${esc(sub)||'&nbsp;'}</div></div>
+ const sub=[e.richtung==='Um'?refLabel(e.von)+' → '+refLabel(e.nach):tr?(e.kategorie==='Auszahlung'?'Abgehoben (Giro → Bar)':'Eingezahlt (Bar → Giro)'):e.kategorie,e.notiz].filter(Boolean).join(' · ');
+ return`<button class="li" data-act="edit-entry" data-id="${e.id}">${ic}<div class="mid"><div class="t">${esc(e.was)||(e.richtung==='Um'?'Umbuchung':esc(e.kategorie))||'Eintrag'}</div><div class="s">${esc(sub)||'&nbsp;'}</div></div>
  <div class="amt ${e.richtung==='Rein'&&!tr?'pos':''}">${sign}${eur(e.betrag)}<small>${tr?'':`<span class="pill">${e.konto}</span>`}</small></div></button>`;
 }
 function viewEntries(){
@@ -522,7 +593,7 @@ function viewEntries(){
  const rein=mon.filter(e=>e.richtung==='Rein'&&!isTransfer(e)).reduce((a,e)=>a+(+e.betrag||0),0);
  const bud=B(ui.month),bc=budgetCalc(bud),es=entrySums(mon);
  const start=bud.monatsgeld+bud.sonstiges+bud.taschengeld-bc.fix;
- const gRein=es.ecRein+es.ein,gRaus=es.ecRaus+es.aus,uebrig=start+gRein-gRaus;
+ const gRein=es.ecRein+es.ein+es.gIn,gRaus=es.ecRaus+es.aus+es.gOut,uebrig=start+gRein-gRaus;
  const pct=Math.max(0,Math.min(100,(start+gRein)>0?uebrig/(start+gRein)*100:0));
  let h=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">Girokonto ${MONATE[+ui.month.slice(5)-1]}</h3>${bud.exists?'':'<span class="note" style="margin:0">kein Budget</span>'}</div>
   <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span style="color:var(--ink2)">Noch übrig</span><span class="${uebrig<0?'neg':''}" style="font-size:30px;font-weight:750;letter-spacing:-.02em">${eur(uebrig)}</span></div>
@@ -531,7 +602,7 @@ function viewEntries(){
    <div class="stat"><div class="k">Monatsanfang</div><div class="v">${eur(start)}</div></div>
    <div class="stat"><div class="k">+ Rein</div><div class="v pos">${eur(gRein)}</div></div>
    <div class="stat"><div class="k">− Raus</div><div class="v">${eur(gRaus)}</div></div></div>
-  <div class="note" style="margin:8px 0 0">Monatsanfang = Monatsgeld + Sonstiges + Taschengeld − Claude, iCloud${bud.zeroImGiro?', Zero':''}. Bar diesen Monat: rein ${eur(es.barRein+es.aus)}, raus ${eur(es.barRaus+es.ein)}.</div></div>`;
+  <div class="note" style="margin:8px 0 0">Monatsanfang = Monatsgeld + Sonstiges + Taschengeld − Claude, iCloud${bud.zeroImGiro?', Zero':''}. Bar diesen Monat: rein ${eur(es.barRein+es.aus+es.bIn)}, raus ${eur(es.barRaus+es.ein+es.bOut)}.</div></div>`;
  if(undated.length)h+=`<div class="dayhdr" id="undated" style="color:var(--amber)">Ohne Datum (zählen nirgends mit)</div><div class="list">${undated.map(entryRow).join('')}</div>`;
  if(!mon.length)return h+`<div class="empty">${I.list}<div>Keine Einträge in diesem Monat.<br>Tippe auf + für eine Ausgabe.</div></div>`;
  const groups={};mon.forEach(e=>(groups[e.date]=groups[e.date]||[]).push(e));
@@ -586,21 +657,26 @@ function shiftForm(s){
 function entryForm(e){
  const isNew=!e;let addingCat=false,newCatDraft='';
  e=e?{...e}:{date:ui.month===monthKey(new Date())?today():ui.month+'-01',konto:'EC',richtung:'Raus',betrag:'',was:'',kategorie:'',notiz:''};
+ if(e.kategorie==='Auszahlung'||e.kategorie==='Einzahlung'){e.von=e.kategorie==='Auszahlung'?'giro':'bar';e.nach=e.kategorie==='Auszahlung'?'bar':'giro';e.richtung='Um';e.kategorie=''}
+ const refOpts=sel=>[['giro','Girokonto'],['bar','Bar']].concat(pots().map(p=>['pot:'+p.id,p.name])).map(([k,l])=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(l)}</option>`).join('');
  const el=openSheet(isNew?'Neuer Eintrag':'Eintrag','',()=>{
-  const n={id:e.id||uid(),date:v('e-date')||null,konto:e.konto,richtung:e.richtung,betrag:pn(v('e-amt')),was:v('e-was').trim(),kategorie:e.kategorie,notiz:v('e-notiz').trim()};
+  const um=e.richtung==='Um';
+  const n={id:e.id||uid(),date:v('e-date')||null,konto:um?'':e.konto,richtung:e.richtung,betrag:pn(v('e-amt')),was:v('e-was').trim(),kategorie:um?'':e.kategorie,notiz:v('e-notiz').trim()};
+  if(um){n.von=v('e-von');n.nach=v('e-nach');if(n.von===n.nach){toast('Von und Nach müssen verschieden sein');return false}}
   if(!n.betrag){toast('Betrag eingeben');return false}
   if(!n.date){toast('Datum eingeben');return false}
-  if(isNew)db.entries.push(n);else Object.assign(db.entries.find(x=>x.id===e.id),n);
+  if(isNew)db.entries.push(n);else{const o=db.entries.find(x=>x.id===e.id);delete o.von;delete o.nach;Object.assign(o,n)}
   save();ui.month=n.date.slice(0,7);toast(isNew?'Eintrag gespeichert':'Geändert');return true});
  const body=el.querySelector('.sb');
  const draw=()=>{
   if(body.querySelector('#e-newcat'))newCatDraft=body.querySelector('#e-newcat').value;
+  if(body.querySelector('#e-von')){e.von=body.querySelector('#e-von').value;e.nach=body.querySelector('#e-nach').value}
   const keep={amt:body.querySelector('#e-amt')?.value??fmtMoney(+e.betrag||0),was:body.querySelector('#e-was')?.value??e.was,notiz:body.querySelector('#e-notiz')?.value??e.notiz,date:body.querySelector('#e-date')?.value??e.date};
   const tr=isTransfer(e);
   body.innerHTML=`<div class="grp">
-   <div class="seg" data-seg="typ">${[['Raus','Ausgabe'],['Rein','Einnahme'],['T','Abheben / Einzahlen']].map(([k,l])=>`<button data-val="${k}" class="${(tr?'T':e.richtung)===k?'on':''}">${l}</button>`).join('')}</div>
+   <div class="seg" data-seg="typ">${[['Raus','Ausgabe'],['Rein','Einnahme'],['Um','Umbuchen']].map(([k,l])=>`<button data-val="${k}" class="${e.richtung===k?'on':''}">${l}</button>`).join('')}</div>
    <div class="bigamt"><input id="e-amt" class="money" inputmode="decimal" placeholder="0,00" value="${esc(keep.amt)}"><span style="font-size:28px;font-weight:700;color:var(--ink3)">€</span></div>
-   ${tr?`<div class="seg" data-seg="tr">${[['Auszahlung','Abheben (Giro → Bar)'],['Einzahlung','Einzahlen (Bar → Giro)']].map(([k,l])=>`<button data-val="${k}" class="${e.kategorie===k?'on':''}">${l}</button>`).join('')}</div>`
+   ${tr?`<div class="fld"><label for="e-von">Von</label><select id="e-von">${refOpts(e.von||'giro')}</select></div><div class="fld"><label for="e-nach">Nach</label><select id="e-nach">${refOpts(e.nach||(pots()[0]?'pot:'+pots()[0].id:'bar'))}</select></div>${pots().length?'':'<p class="note" style="margin:0 14px 12px">Eigene Töpfe legst du in der Übersicht oder im Zahnrad unter „Töpfe“ an.</p>'}`
    :`<div class="seg" data-seg="konto">${['EC','Bar'].map(k=>`<button data-val="${k}" class="${e.konto===k?'on':''}">${k==='EC'?'Karte / Giro':'Bar'}</button>`).join('')}</div>`}</div>
    <div class="grp">${f('e-was','Was',keep.was,'text','placeholder="z. B. Netto"')}${f('e-date','Datum',keep.date||'','date')}${f('e-notiz','Notiz',keep.notiz,'text','placeholder="optional"')}</div>
    ${tr?'':`<div class="grp"><div class="cats">${allCats().map(c=>`<button data-cat="${esc(c.k)}" class="${e.kategorie===c.k?'on':''}"><span style="display:flex;color:${e.kategorie===c.k?'inherit':c.c}">${catIcon(c.k)}</span>${esc(c.k)}</button>`).join('')}
@@ -617,10 +693,8 @@ function entryForm(e){
    save();e.kategorie=name;addingCat=false;draw();toast('Kategorie angelegt');return}
   const sb=ev.target.closest('.seg button'),cb=ev.target.closest('[data-cat]');
   if(sb){const seg=sb.parentElement.dataset.seg,val=sb.dataset.val;
-   if(seg==='typ'){if(val==='T'){if(!isTransfer(e))e.kategorie='Auszahlung'}else{e.richtung=val;if(isTransfer(e))e.kategorie=''}}
+   if(seg==='typ'){e.richtung=val;if(val==='Um')e.kategorie=''}
    if(seg==='konto')e.konto=val;
-   if(seg==='tr'){e.kategorie=val;e.richtung=val==='Auszahlung'?'Raus':'Rein'}
-   if(isTransfer(e))e.richtung=e.kategorie==='Auszahlung'?'Raus':'Rein';
    draw();}
   if(cb){e.kategorie=e.kategorie===cb.dataset.cat?'':cb.dataset.cat;draw()}
  });
@@ -640,15 +714,18 @@ function budgetForm(){
    <div class="fld ro"><label>Aufgerundet</label><span id="b-diff">–</span></div>
    ${fm('b-taschengeld','Taschengeld',b.taschengeld)}</div>
   <div class="gt">Bar behalten</div><div class="grp">${fm('b-familiensteuer','Familiensteuer',b.familiensteuer)}${fm('b-hold','Hold',b.hold)}${fm('b-au','Au',b.au)}${fm('b-bar','Bar (Portemonnaie)',b.bar)}${f('b-barNotiz','Notiz Bar',b.barNotiz,'text','placeholder="optional"')}</div>
-  <div class="gt">Verteilen</div><div class="grp">${fm('b-sparen','Sparkonto',b.sparen)}${fm('b-monatsgeld','Monatsgeld',b.monatsgeld)}${fm('b-sonstiges','Sonstiges',b.sonstiges)}${f('b-sonstigesNotiz','Notiz Sonstiges',b.sonstigesNotiz,'text','placeholder="optional"')}${fm('b-leerung','Leerung Vormonat',b.leerung)}</div>
+  <div class="gt">Verteilen</div><div class="grp">${fm('b-sparen','Sparkonto',b.sparen)}${fm('b-monatsgeld','Monatsgeld',b.monatsgeld)}${fm('b-sonstiges','Sonstiges',b.sonstiges)}${f('b-sonstigesNotiz','Notiz Sonstiges',b.sonstigesNotiz,'text','placeholder="optional"')}${fm('b-leerung','Leerung Vormonat',b.leerung)}
+   ${pots().length?`<div class="fld"><label for="b-sparenTopf">Sparen geht in Topf</label><select id="b-sparenTopf">${potSelOpts(b.sparenTopf)}</select></div><div class="fld"><label for="b-leerungTopf">Leerung geht in Topf</label><select id="b-leerungTopf">${potSelOpts(b.leerungTopf)}</select></div>`:''}</div>
+  <div class="gt">In Töpfe</div><div class="grp">${pots().map(pt=>`<div class="fld"><label for="bp-${pt.id}" style="display:flex;align-items:center;gap:10px"><span style="color:${pt.c};display:flex">${CI[pt.i]||CI.Sparschwein}</span>${esc(pt.name)}</label><input id="bp-${pt.id}" class="money" inputmode="decimal" value="${esc(fmtMoney(+b.pots[pt.id]||0))}" placeholder="0,00"><span class="unit">€</span></div>`).join('')}
+   <button class="fld" data-act="new-pot" style="width:100%;color:var(--accent);font-weight:600;justify-content:flex-start;gap:8px">${svgI('<path d="M12 5v14M5 12h14"/>')}Neuer Topf</button></div>
   <div class="gt">Fixkosten</div><div class="grp">${fm('b-claude','Claude',b.claude)}${fm('b-icloud','iCloud',b.icloud)}${fm('b-zero','Zero',b.zero)}
    <div class="fld"><label>Zero über Monatsgeld zahlen<small>Aus: Zero geht direkt vom Gehalt ab</small></label><label class="toggle"><input type="checkbox" id="b-zeroImGiro" ${b.zeroImGiro?'checked':''}><span></span></label></div></div>
   <div class="gt">Noch zu tun (<span class="chk-prog">${checkSteps(k).filter(x=>doneOf(k).includes(x.id)).length} von ${checkSteps(k).length}</span>)</div>
   <div class="wf">${checklistHtml(k)}</div>
   <button class="btn danger" data-act="del-budget" style="margin-top:6px">Budget für diesen Monat löschen</button>`,
- ()=>{const n={done:(db.budget[k]&&db.budget[k].done)||[],gehaltAus:v('b-gehaltAus').trim(),barNotiz:v('b-barNotiz').trim(),sonstigesNotiz:v('b-sonstigesNotiz').trim(),zeroImGiro:sheetEl.querySelector('#b-zeroImGiro').checked};
+ ()=>{const n={done:(db.budget[k]&&db.budget[k].done)||[],pots:readPots(),sparenTopf:sheetEl.querySelector('#b-sparenTopf')?.value||'',leerungTopf:sheetEl.querySelector('#b-leerungTopf')?.value||'',gehaltAus:v('b-gehaltAus').trim(),barNotiz:v('b-barNotiz').trim(),sonstigesNotiz:v('b-sonstigesNotiz').trim(),zeroImGiro:sheetEl.querySelector('#b-zeroImGiro').checked};
   BUDGET_FIELDS.forEach(x=>n[x]=pn(v('b-'+x)));db.budget[k]=n;save();toast('Budget gespeichert');return true});
- const upd=()=>{const n={zeroImGiro:el.querySelector('#b-zeroImGiro').checked};BUDGET_FIELDS.forEach(x=>n[x]=pn(v('b-'+x)));const c=budgetCalc(n);
+ const upd=()=>{const n={zeroImGiro:el.querySelector('#b-zeroImGiro').checked};BUDGET_FIELDS.forEach(x=>n[x]=pn(v('b-'+x)));n.potSum=Object.values(readPots()).reduce((a,x)=>a+x,0);const c=budgetCalc(n);
   el.querySelector('#b-calc').innerHTML=`<div class="r"><span>Bar gesamt</span><b>${eur(c.barGesamt)}</b></div><div class="r"><span>Einzahlen aufs Konto</span><b>${eur(c.einzahlung)}</b></div>
   <div class="r"><span>Frei auf dem Giro</span><b>${eur(c.freiGiro)}</b></div>
   <div class="r"><span>Noch zu verteilen</span><b class="${c.probe&&Math.abs(c.probe)>=0.005?'neg':''}">${c.probe===null?'–':eur(c.probe)}</b></div>`;
@@ -674,7 +751,7 @@ function settingsSheet(){
    <div class="fld"><label for="st-sa">Zuschlag samstags ab<small>Sonntags immer ganzer Tag</small></label><input id="st-sa" type="time" value="${st.samstagAb||'13:00'}"></div></div>
   <div class="gt">Startbestand</div><div class="grp">${f('st-label','Stand vom',st.startLabel,'text','placeholder="z. B. 31.08.2026"')}${fm('st-bar','Bar',st.startBar)}${fm('st-spar','Sparkonto',st.startSpar)}</div>
   <div class="gt">Vorlage für neue Budget-Monate</div><div class="grp">${fm('vo-taschengeld','Taschengeld',vo.taschengeld)}${fm('vo-monatsgeld','Monatsgeld',vo.monatsgeld)}${fm('vo-familiensteuer','Familiensteuer',vo.familiensteuer)}${fm('vo-claude','Claude',vo.claude)}${fm('vo-icloud','iCloud',vo.icloud)}${fm('vo-zero','Zero',vo.zero)}</div>
-  <div class="gt">Einträge</div><button class="btn sec" data-act="cats" style="margin-bottom:4px">Kategorien bearbeiten</button>
+  <div class="gt">Einträge und Töpfe</div><div class="btnrow" style="margin-bottom:4px"><button class="btn sec" data-act="cats">Kategorien</button><button class="btn sec" data-act="pots">Töpfe</button></div>
   ${lsGet(BACKUP)?'<button class="btn sec" data-act="undo-import" style="margin-bottom:10px">Stand vor dem letzten Import wiederherstellen</button>':''}
   <button class="btn danger" data-act="wipe">Alle Daten auf diesem Gerät löschen</button>
   <p class="note" style="text-align:center;margin-top:14px">Deine Daten liegen nur in diesem Browser auf diesem Gerät.</p>`,
@@ -683,6 +760,8 @@ function settingsSheet(){
 }
 
 
+function potSelOpts(sel){return `<option value="">kein Topf</option>`+pots().map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('')}
+function readPots(){const o={};pots().forEach(p=>{const i=sheetEl&&sheetEl.querySelector('#bp-'+p.id);const x=i?pn(i.value):0;if(x)o[p.id]=x});return o}
 function defaultGehaltAus(k){return 'Gehalt AW '+MONATE[+shiftMonth(k,-1).slice(5)-1]}
 function doneOf(k){return (db.budget[k]&&db.budget[k].done)||[]}
 function checkSteps(N){
@@ -782,6 +861,7 @@ function viewDash(){
  h+=`<div class="cols"><div>
   <div class="card"><h3>Verdient pro Monat</h3>${barChart(work.map(w=>w.p),'var(--accent)',(i,v)=>mN(i)+': '+eur(v)+' · '+num(work[i].h)+' Std')}</div>
   <div class="card"><h3>Sparkonto</h3>${lineChart(spar,'#3b7dd8',(i,v)=>mN(i)+': '+eur(v))}</div>
+  ${potsDash(Y===nowK.slice(0,4)?nowK:Y+'-12',Y===nowK.slice(0,4)?'Töpfe jetzt':'Töpfe Ende '+Y)}
  </div><div>
   <div class="card"><h3>Ausgaben pro Monat</h3>${barChart(spend,'#d9822b',(i,v)=>mN(i)+': '+eur(v))}</div>
   <div class="card bars"><h3>Ausgaben nach Kategorie ${Y}</h3>${cats.length?cats.map(c=>`<div class="b"><div class="bt"><span style="display:flex;align-items:center;gap:8px"><span style="color:${c.c};display:flex">${catIcon(c.k)}</span>${esc(c.k)}</span><span>${eur(c.v)}</span></div><div class="track"><div class="fill" style="width:${c.v/cmax*100}%;background:${c.c}"></div></div></div>`).join('')+`<div class="sum"><span>Summe</span><span>${eur(sum(cats.map(c=>c.v)))}</span></div>`:'<div class="note" style="margin:0">Keine Ausgaben in diesem Jahr.</div>'}</div>
@@ -796,6 +876,35 @@ function viewDash(){
  document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.chart g[data-tip]');if(g)show(g,e.clientX,e.clientY);else hide()});
  window.addEventListener('scroll',hide,{passive:true});
 })();
+function potsSheet(){
+ const ps=pots();
+ openSheet('Töpfe',`<p class="note" style="margin:0 4px 10px">Tippe auf einen Topf, um Name, Startbetrag, Farbe oder Symbol zu ändern.</p>
+ ${ps.length?`<div class="list">${ps.map(p=>`<button class="li" data-act="edit-pot" data-id="${p.id}"><div class="ic" style="background:${p.c}22;color:${p.c}">${CI[p.i]||CI.Sparschwein}</div><div class="mid"><div class="t">${esc(p.name)}</div><div class="s">jetzt ${eur(potBalance(p.id,monthKey(new Date())))}</div></div>${I.right}</button>`).join('')}</div>`:''}
+ <button class="btn" data-act="new-pot">${I.plus} Neuer Topf</button>`,null,{cancel:'Schließen'});
+}
+function potEditSheet(id){
+ const isNew=!id,orig=isNew?null:potOf(id),back=!!sheetEl&&!sheetEl.querySelector('#b-calc');
+ const reopenBudget=!!sheetEl&&!!sheetEl.querySelector('#b-calc');
+ if(reopenBudget&&sheetSave)sheetSave();
+ const c=orig?{...orig}:{id:uid(),name:'',c:CAT_COLORS[(pots().length*7+3)%CAT_COLORS.length],i:'Sparschwein',start:0};
+ const el=openSheet(isNew?'Neuer Topf':'Topf bearbeiten',`
+  <div style="display:flex;justify-content:center;margin:6px 0 14px"><div id="cat-prev" class="ic" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center"></div></div>
+  <div class="grp">${f('pot-name','Name',c.name,'text','maxlength="24" placeholder="z. B. Sparen, Urlaub, Au"')}${fm('pot-start','Startbetrag',c.start)}</div>
+  <p class="note" style="margin:-8px 4px 14px">Startbetrag = was vor deinen Einträgen in der App schon drin war. Am einfachsten: heutiger Stand aus der Bank-App${isNew?'':' minus das, was die App seitdem schon gebucht hat ('+eur(potFlows(c.id,'0000-00','9999-12'))+')'}.</p>
+  <div class="gt">Farbe</div><div class="grp"><div class="cats">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x}" aria-label="Farbe"></button>`).join('')}</div></div>
+  <div class="gt">Symbol</div><div class="grp"><div class="cats">${ICON_IDS.map(x=>`<button data-icon="${x}" style="width:46px;height:46px;padding:0;justify-content:center;border-radius:12px" aria-label="Symbol">${CI[x]}</button>`).join('')}</div></div>
+  ${isNew?'':`<button class="btn danger" data-act="del-pot" data-id="${c.id}">Topf löschen</button>`}`,
+ ()=>{const nm=v('pot-name').trim();if(!nm){toast('Namen eingeben');return false}
+  if(pots().some(p=>p.name===nm&&p.id!==c.id)){toast('Den Namen gibt es schon');return false}
+  c.name=nm;c.start=pn(v('pot-start'));
+  if(isNew)pots().push(c);else Object.assign(potOf(c.id),c);
+  save();toast('Gespeichert');if(reopenBudget)setTimeout(budgetForm,280);return true});
+ const paint=()=>{const pv=el.querySelector('#cat-prev');pv.style.background=c.c+'22';pv.style.color=c.c;pv.innerHTML=(CI[c.i]||CI._tag).replace('class="ci"','class="ci" style="width:32px;height:32px"');
+  el.querySelectorAll('[data-color]').forEach(b=>b.style.boxShadow=b.dataset.color===c.c?'0 0 0 3px var(--card),0 0 0 5px '+c.c:'none');
+  el.querySelectorAll('[data-icon]').forEach(b=>{const on=b.dataset.icon===c.i;b.style.background=on?c.c:'var(--card2)';b.style.color=on?'#fff':'var(--ink2)'})};
+ el.addEventListener('click',ev=>{const cb=ev.target.closest('[data-color]'),ib=ev.target.closest('[data-icon]');if(cb){c.c=cb.dataset.color;paint()}if(ib){c.i=ib.dataset.icon;paint()}});
+ paint();
+}
 function catsSheet(){
  openSheet('Kategorien',`<p class="note" style="margin:0 4px 10px">Tippe auf eine Kategorie, um Name, Farbe oder Symbol zu ändern.</p>
  <div class="list">${allCats().map(c=>`<button class="li" data-act="edit-cat" data-name="${esc(c.k)}"><div class="ic" style="background:${c.c}22;color:${c.c}">${CI[c.i]||CI._tag}</div><div class="mid"><div class="t">${esc(c.k)}</div><div class="s">${db.entries.filter(e=>e.kategorie===c.k).length} Einträge</div></div>${I.right}</button>`).join('')}</div>
@@ -807,7 +916,7 @@ function catEditSheet(name){
  const el=openSheet(isNew?'Neue Kategorie':'Kategorie bearbeiten',`
   <div style="display:flex;justify-content:center;margin:6px 0 14px"><div id="cat-prev" class="ic" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center"></div></div>
   <div class="grp">${f('cat-name','Name',c.k,'text','maxlength="24" placeholder="z. B. Geschenke"')}</div>
-  <div class="gt">Farbe</div><div class="grp"><div class="cats" id="cat-colors">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:36px;height:36px;padding:0;border-radius:18px;background:${x};box-shadow:${x===c.c?'0 0 0 3px var(--card),0 0 0 5px '+x:'none'}" aria-label="Farbe"></button>`).join('')}</div></div>
+  <div class="gt">Farbe</div><div class="grp"><div class="cats" id="cat-colors">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x};box-shadow:${x===c.c?'0 0 0 3px var(--card),0 0 0 5px '+x:'none'}" aria-label="Farbe"></button>`).join('')}</div></div>
   <div class="gt">Symbol</div><div class="grp"><div class="cats" id="cat-icons">${ICON_IDS.map(x=>`<button data-icon="${x}" style="width:46px;height:46px;padding:0;justify-content:center;border-radius:12px" aria-label="Symbol">${CI[x]}</button>`).join('')}</div></div>
   ${isNew?'':`<button class="btn danger" data-act="del-cat" data-name="${esc(c.k)}">Kategorie löschen</button>`}`,
  ()=>{const nm=v('cat-name').trim();if(!nm){toast('Namen eingeben');return false}
@@ -897,6 +1006,10 @@ document.addEventListener('click',async ev=>{
    ui.month=k;render();budgetForm();break}
   case'del-cat':{const name=t.dataset.name;const n=db.entries.filter(e=>e.kategorie===name).length;if(await ask('Kategorie löschen?',`„${esc(name)}“ wird aus der Auswahl entfernt.${n?` Die ${n} Einträge damit bleiben erhalten, erscheinen aber nicht mehr in der Kategorie-Übersicht.`:''}`,'Löschen',true)){db.settings.cats=allCats().filter(c=>c.k!==name);save();render();toast('Gelöscht');setTimeout(catsSheet,280)}break}
   case'cats':catsSheet();break;
+  case'pots':potsSheet();break;
+  case'new-pot':potEditSheet();break;
+  case'edit-pot':potEditSheet(t.dataset.id);break;
+  case'del-pot':{const id=t.dataset.id,p=potOf(id);if(await ask('Topf löschen?',`„${esc(p.name)}“ wird gelöscht. Umbuchungen und Budget-Beträge dazu bleiben gespeichert, zählen aber zu keinem Topf mehr.`,'Löschen',true)){db.settings.pots=pots().filter(x=>x.id!==id);save();render();toast('Gelöscht')}break}
   case'edit-cat':catEditSheet(t.dataset.name);break;
   case'new-cat':catEditSheet();break;
   case'new-shift':shiftForm();break;
