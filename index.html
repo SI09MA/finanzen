@@ -229,7 +229,7 @@ function fmtDate(d){if(!d)return'ohne Datum';const[y,m,dd]=d.split('-');const dt
 function fmtStamp(iso){if(!iso)return'noch nie';const d=new Date(iso);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
 function today(){return new Date().toISOString().slice(0,10)}
 function deviceName(){const u=navigator.userAgent;if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'iPad';if(/iPhone/.test(u))return'iPhone';if(/Mac/.test(u))return'Mac';return'Gerät'}
-function claudeLink(){return isIOS()?'https://claude.ai/new':'claude://'}
+function claudeLink(){return isIOS()?'https://claude.ai/new':'claude://claude.ai/new'}
 function isIOS(){const d=deviceName();return d==='iPhone'||d==='iPad'}
 
 /* ---------- Rechenlogik (wie in der Tabelle) ---------- */
@@ -576,7 +576,7 @@ document.getElementById('fileIn').addEventListener('change',async ev=>{
 let toastT;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200)}
 document.addEventListener('click',async ev=>{
  const cl=ev.target.closest('nav.tabs a');
- if(cl&&!isIOS()){ev.preventDefault();try{window.location.href='claude://'}catch(e){}setTimeout(()=>{if(document.visibilityState==='visible')window.open('claude://','_blank')},900);return}
+ if(cl&&!isIOS()){ev.preventDefault();try{window.location.href='claude://claude.ai/new'}catch(e){}setTimeout(()=>{if(document.visibilityState==='visible')window.open('claude://claude.ai/new','_blank')},900);return}
  const t=ev.target.closest('[data-tab],[data-act]');if(!t)return;
  if(t.dataset.tab){ui.tab=t.dataset.tab;saveUi();render();window.scrollTo(0,0);return}
  const a=t.dataset.act;
