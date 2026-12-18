@@ -404,7 +404,7 @@ function emptyDb(){return{app:'finanzen',version:1,updatedAt:new Date().toISOStr
  shifts:[],budget:{},entries:[],sync:{}}}
 function save(){db.updatedAt=new Date().toISOString();
  if(!lsSet(KEY,JSON.stringify(db)))toast('Speichern fehlgeschlagen. Speicher voll oder privates Fenster?');}
-function saveUi(){lsSet(UI,JSON.stringify({tab:ui.tab}))}
+function saveUi(){lsSet(UI,JSON.stringify({tab:ui.tab,dashMode:ui.dashMode}))}
 
 /* ---------- Helfer ---------- */
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
@@ -525,11 +525,11 @@ function render(){
  $tabs.classList.remove('hidden');
  $tabs.firstElementChild.innerHTML=TABS.map(t=>`<button class="${ui.tab===t.k?'on':''}" data-tab="${t.k}">${t.i}<span>${t.l}</span></button>`).join('')+`<a href="${claudeLink()}" ${isIOS()?'target="_blank" rel="noopener"':''} aria-label="Claude öffnen">${I.chat}<span>Claude</span></a>`;
  const title={home:'Übersicht',work:'Arbeit',budget:'Budget',entries:'Einträge',dash:'Dashboard'}[ui.tab];
- const yr=ui.tab==='dash';
+ const yr=ui.tab==='dash'&&ui.dashMode!=='roll';
  let h=`<header class="top"><h1>${title}</h1><button class="iconbtn" data-act="settings" aria-label="Einstellungen">${I.gear}</button></header>
  ${syncBar()}
  <div class="monthbar"><button data-act="${yr?'prevY':'prev'}" aria-label="Zurück">${I.left}</button>
- <button class="lbl" data-act="now" style="width:auto">${yr?'Jahr '+ui.month.slice(0,4):monthName(ui.month)}${(yr?ui.month.slice(0,4)!==String(new Date().getFullYear()):ui.month!==monthKey(new Date()))?'<small>zurück zu heute</small>':''}</button>
+ <button class="lbl" data-act="now" style="width:auto">${yr?'Jahr '+ui.month.slice(0,4):ui.tab==='dash'?'12 Monate bis '+monthName(ui.month):monthName(ui.month)}${(yr?ui.month.slice(0,4)!==String(new Date().getFullYear()):ui.month!==monthKey(new Date()))?'<small>zurück zu heute</small>':''}</button>
  <button data-act="${yr?'nextY':'next'}" aria-label="Weiter">${I.right}</button></div>`;
  h+={home:viewHome,work:viewWork,budget:viewBudget,entries:viewEntries,dash:viewDash}[ui.tab]();
  $app.innerHTML=h;
@@ -976,15 +976,15 @@ function workflowSheet(N){
 
 /* ---------- Ansicht: Dashboard ---------- */
 const MK=['J','F','M','A','M','J','J','A','S','O','N','D'];
-function barChart(vals,color,tipFn){
+function barChart(vals,color,tipFn,labels){labels=labels||MK;
  const W=600,H=190,pl=44,pb=22,pt=10,max=Math.max(...vals,1);
  const step=niceStep(max),top=Math.ceil(max/step)*step,bw=(W-pl)/12;
  let g='';for(let v=0;v<=top+0.001;v+=step){const y=pt+(H-pt-pb)*(1-v/top);g+=`<line class="gl" x1="${pl}" x2="${W}" y1="${y}" y2="${y}"/><text class="ax" x="${pl-8}" y="${y+4}" text-anchor="end">${nf0.format(v)}</text>`}
  vals.forEach((v,i)=>{const x=pl+i*bw+bw*.2,w=bw*.6,h=(H-pt-pb)*(v/top),y=H-pb-h,r=Math.min(4,h);
-  g+=`<g data-tip="${esc(tipFn(i,v))}">${v>0?`<path class="bar" fill="${color}" d="M${x},${H-pb} V${y+r} Q${x},${y} ${x+r},${y} H${x+w-r} Q${x+w},${y} ${x+w},${y+r} V${H-pb} Z"/>`:''}<rect class="hit" x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt}"/><text class="ax" x="${pl+i*bw+bw/2}" y="${H-5}" text-anchor="middle">${MK[i]}</text></g>`});
+  g+=`<g data-tip="${esc(tipFn(i,v))}">${v>0?`<path class="bar" fill="${color}" d="M${x},${H-pb} V${y+r} Q${x},${y} ${x+r},${y} H${x+w-r} Q${x+w},${y} ${x+w},${y+r} V${H-pb} Z"/>`:''}<rect class="hit" x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt}"/><text class="ax" x="${pl+i*bw+bw/2}" y="${H-5}" text-anchor="middle">${labels[i]}</text></g>`});
  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg></div>`;
 }
-function lineChart(vals,color,tipFn){
+function lineChart(vals,color,tipFn,labels){labels=labels||MK;
  const W=600,H=190,pl=52,pb=22,pt=10,pts=vals.map((v,i)=>[i,v]).filter(p=>p[1]!==null);
  if(!pts.length)return'<div class="note">Keine Daten.</div>';
  const ys=pts.map(p=>p[1]);let lo=Math.min(...ys),hi=Math.max(...ys);if(hi===lo){hi+=100;lo=Math.max(0,lo-100)}
@@ -992,13 +992,14 @@ function lineChart(vals,color,tipFn){
  const X=i=>pl+i*bw+bw/2,Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
  let g='';for(let v=lo;v<=hi+0.001;v+=step){const y=Y(v);g+=`<line class="gl" x1="${pl}" x2="${W}" y1="${y}" y2="${y}"/><text class="ax" x="${pl-8}" y="${y+4}" text-anchor="end">${nf0.format(v)}</text>`}
  g+=`<path d="${pts.map((p,j)=>(j?'L':'M')+X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
- vals.forEach((v,i)=>{g+=`<g data-tip="${v===null?'':esc(tipFn(i,v))}">${v!==null?`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${color}" stroke="var(--card)" stroke-width="2"/>`:''}<rect class="hit" x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt}"/><text class="ax" x="${X(i)}" y="${H-5}" text-anchor="middle">${MK[i]}</text></g>`});
+ vals.forEach((v,i)=>{g+=`<g data-tip="${v===null?'':esc(tipFn(i,v))}">${v!==null?`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${color}" stroke="var(--card)" stroke-width="2"/>`:''}<rect class="hit" x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt}"/><text class="ax" x="${X(i)}" y="${H-5}" text-anchor="middle">${labels[i]}</text></g>`});
  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg></div>`;
 }
 function niceStep(range){const raw=range/4||1,mag=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/mag;return(n<=1?1:n<=2?2:n<=5?5:10)*mag}
 function viewDash(){
- const Y=ui.month.slice(0,4),nowK=monthKey(new Date());
- const ms=[...Array(12)].map((_,i)=>Y+'-'+String(i+1).padStart(2,'0'));
+ const Y=ui.month.slice(0,4),nowK=monthKey(new Date()),roll=ui.dashMode==='roll';
+ const ms=roll?[...Array(12)].map((_,i)=>shiftMonth(ui.month,i-11)):[...Array(12)].map((_,i)=>Y+'-'+String(i+1).padStart(2,'0'));
+ const L=ms.map(m=>MK[+m.slice(5)-1]),msSet=new Set(ms),endK=ms[11]<nowK?ms[11]:nowK,period=roll?'12 Monate':Y;
  const work=ms.map(m=>workMonth(m));
  const spend=ms.map(m=>db.entries.filter(e=>inMonth(e.date,m)&&e.richtung==='Raus'&&!isTransfer(e)).reduce((a,e)=>a+(+e.betrag||0),0));
  const gehalt=ms.map(m=>B(m).gehalt);
@@ -1006,24 +1007,25 @@ function viewDash(){
  const sum=a=>a.reduce((x,y)=>x+y,0);
  const gespart=sum(ms.map(m=>{const b=B(m);return b.sparen+b.leerung}));
  const lastSpar=[...spar].reverse().find(v=>v!==null);
- const cats=allCats().map(c=>({...c,v:db.entries.filter(e=>e.date&&e.date.slice(0,4)===Y&&e.richtung==='Raus'&&e.kategorie===c.k).reduce((a,e)=>a+(+e.betrag||0),0)})).filter(c=>c.v>0).sort((a,b)=>b.v-a.v);
+ const cats=allCats().map(c=>({...c,v:db.entries.filter(e=>e.date&&msSet.has(e.date.slice(0,7))&&e.richtung==='Raus'&&e.kategorie===c.k).reduce((a,e)=>a+(+e.betrag||0),0)})).filter(c=>c.v>0).sort((a,b)=>b.v-a.v);
  const cmax=Math.max(...cats.map(c=>c.v),1);
  const kpi=(k,v,sub)=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
- const mN=i=>MONATE[i];
- let h=`<div class="kpis">
-  ${kpi('Verdient '+Y,eur(sum(work.map(w=>w.p))),num(sum(work.map(w=>w.h)))+' Stunden an '+sum(work.map(w=>w.days))+' Tagen')}
+ const mN=i=>MONATE[+ms[i].slice(5)-1]+' '+ms[i].slice(2,4);
+ let h=`<div class="seg" style="max-width:420px;margin:0 0 12px;background:var(--card)"><button class="${roll?'':'on'}" data-act="dashmode" data-m="year">Kalenderjahr</button><button class="${roll?'on':''}" data-act="dashmode" data-m="roll">Letzte 12 Monate</button></div>`;
+ h+=`<div class="kpis">
+  ${kpi('Verdient '+period,eur(sum(work.map(w=>w.p))),num(sum(work.map(w=>w.h)))+' Stunden an '+sum(work.map(w=>w.days))+' Tagen')}
   ${kpi('Gehalt erhalten',eur(sum(gehalt)),'laut Budget')}
   ${kpi('Ausgaben',eur(sum(spend)),'aus deinen Einträgen')}
   ${kpi('Gespart',eur(gespart),'Sparen + Leerungen')}
-  ${kpi('Sparkonto',lastSpar!=null?eur(lastSpar):'–','Stand '+(Y===nowK.slice(0,4)?'jetzt':'Ende '+Y))}
+  ${kpi('Sparkonto',lastSpar!=null?eur(lastSpar):'–','Stand '+(endK===nowK?'jetzt':'Ende '+monthName(endK)))}
   ${kpi('Ø Ausgaben',eur(sum(spend)/Math.max(1,spend.filter(v=>v>0).length)),'pro Monat mit Ausgaben')}</div>`;
  h+=`<div class="cols"><div>
-  <div class="card"><h3>Verdient pro Monat</h3>${barChart(work.map(w=>w.p),'var(--accent)',(i,v)=>mN(i)+': '+eur(v)+' · '+num(work[i].h)+' Std')}</div>
-  <div class="card"><h3>Sparkonto</h3>${lineChart(spar,'#3b7dd8',(i,v)=>mN(i)+': '+eur(v))}</div>
-  ${potsDash(Y===nowK.slice(0,4)?nowK:Y+'-12',Y===nowK.slice(0,4)?'Töpfe jetzt':'Töpfe Ende '+Y)}
+  <div class="card"><h3>Verdient pro Monat</h3>${barChart(work.map(w=>w.p),'var(--accent)',(i,v)=>mN(i)+': '+eur(v)+' · '+num(work[i].h)+' Std',L)}</div>
+  <div class="card"><h3>Sparkonto</h3>${lineChart(spar,'#3b7dd8',(i,v)=>mN(i)+': '+eur(v),L)}</div>
+  ${potsDash(endK,endK===nowK?'Töpfe jetzt':'Töpfe Ende '+monthName(endK))}
  </div><div>
-  <div class="card"><h3>Ausgaben pro Monat</h3>${barChart(spend,'#d9822b',(i,v)=>mN(i)+': '+eur(v))}</div>
-  <div class="card bars"><h3>Ausgaben nach Kategorie ${Y}</h3>${cats.length?cats.map(c=>`<div class="b"><div class="bt"><span style="display:flex;align-items:center;gap:8px"><span style="color:${c.c};display:flex">${catIcon(c.k)}</span>${esc(c.k)}</span><span>${eur(c.v)}</span></div><div class="track"><div class="fill" style="width:${c.v/cmax*100}%;background:${c.c}"></div></div></div>`).join('')+`<div class="sum"><span>Summe</span><span>${eur(sum(cats.map(c=>c.v)))}</span></div>`:'<div class="note" style="margin:0">Keine Ausgaben in diesem Jahr.</div>'}</div>
+  <div class="card"><h3>Ausgaben pro Monat</h3>${barChart(spend,'#d9822b',(i,v)=>mN(i)+': '+eur(v),L)}</div>
+  <div class="card bars"><h3>Ausgaben nach Kategorie (${roll?'12 Monate':Y})</h3>${cats.length?cats.map(c=>`<div class="b"><div class="bt"><span style="display:flex;align-items:center;gap:8px"><span style="color:${c.c};display:flex">${catIcon(c.k)}</span>${esc(c.k)}</span><span>${eur(c.v)}</span></div><div class="track"><div class="fill" style="width:${c.v/cmax*100}%;background:${c.c}"></div></div></div>`).join('')+`<div class="sum"><span>Summe</span><span>${eur(sum(cats.map(c=>c.v)))}</span></div>`:'<div class="note" style="margin:0">Keine Ausgaben in diesem Jahr.</div>'}</div>
  </div></div>`;
  return h;
 }
@@ -1195,6 +1197,7 @@ document.addEventListener('click',async ev=>{
   case'settings':settingsSheet();break;
   case'workflow':workflowSheet();break;
   case'checklist':workflowSheet(ui.month);break;
+  case'dashmode':ui.dashMode=t.dataset.m;saveUi();render();break;
   case'prevY':ui.month=shiftMonth(ui.month,-12);render();break;
   case'nextY':ui.month=shiftMonth(ui.month,12);render();break;
   case'take-lohn':{const i=sheetEl.querySelector('#b-gehalt');i.value=fmtMoney(+t.dataset.v);i.dispatchEvent(new Event('input',{bubbles:true}));break}
