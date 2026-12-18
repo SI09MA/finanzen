@@ -157,7 +157,17 @@ nav.tabs button.on{color:var(--accent)}
 .welcome p{color:var(--ink2);margin:0 0 24px}
 .welcome .btn{margin-bottom:10px}
 .syncbox .r{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);padding:3px 0}
+.wf h4{margin:16px 4px 6px;font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+.wf .step{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.wf .step:last-child{border-bottom:0}
+.wf .n{flex:none;width:24px;height:24px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:grid;place-items:center}
+.wf .vz{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--card2);color:var(--ink)}
+.wf .sub{font-size:13px;color:var(--ink3);margin-top:2px}
+.wf .intro{background:var(--accent-soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-bottom:4px}
+.wf dl{margin:0;padding:4px 14px}
+.wf dt{font-weight:650;margin-top:8px}.wf dd{margin:0 0 8px;color:var(--ink2);font-size:14px}
 .hidden{display:none!important}
+.sheet .sh button.save.hidden{display:block!important;visibility:hidden}
 </style>
 </head>
 <body>
@@ -514,6 +524,7 @@ function settingsSheet(){
    <div class="btnrow" style="margin-top:12px"><button class="btn" data-act="export">${I.up} Exportieren</button><button class="btn sec" data-act="import">${I.down} Importieren</button></div>
    <p class="note" style="margin:10px 0 0">${isIOS()?'Exportieren öffnet das Teilen-Menü. Dort „In Dateien sichern“ wählen und in iCloud Drive speichern, z. B. im Ordner Finanzen. Gleichen Namen behalten und ersetzen.':'Exportieren lädt „Finanzen-Daten.json“ herunter. Danach die Datei in iCloud Drive (z. B. Ordner Finanzen) verschieben, damit iPhone und iPad sie finden.'}</p>
   </div>
+  <button class="btn sec" data-act="workflow" style="margin:6px 0 4px">📋 Mein Ablauf</button>
   <div class="gt">Lohn</div><div class="grp">${fm('st-lohn','Stundenlohn',st.stundenlohn)}
    <div class="fld"><label for="st-zu">Zuschlag</label><input id="st-zu" inputmode="decimal" value="${num(st.zuschlag*100)}"><span class="unit">%</span></div></div>
   <div class="gt">Startbestand</div><div class="grp">${f('st-label','Stand vom',st.startLabel,'text','placeholder="z. B. 31.08.2026"')}${fm('st-bar','Bar',st.startBar)}${fm('st-spar','Sparkonto',st.startSpar)}</div>
@@ -525,6 +536,47 @@ function settingsSheet(){
   ['taschengeld','monatsgeld','familiensteuer','claude','icloud','zero'].forEach(x=>vo[x]=pn(v('vo-'+x)));save();toast('Gespeichert');return true},{cancel:'Schließen'});
 }
 
+
+function workflowSheet(){
+ const now=new Date(),X=monthKey(now),N=shiftMonth(X,1);
+ const mX=MONATE[+X.slice(5)-1],mN=MONATE[+N.slice(5)-1],yN=N.slice(0,4);
+ const [y,m]=X.split('-').map(Number);let last=new Date(y,m,0);
+ const lastTxt=d=>d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'numeric'});
+ let lastNote='';const wd=last.getDay();
+ if(wd===0||wd===6){const v=new Date(last);v.setDate(v.getDate()-(wd===0?2:1));lastNote=` (fällt aufs Wochenende, also schon ${lastTxt(v)})`}
+ let n=0;const st=(t,vz,sub)=>`<div class="step"><span class="n">${++n}</span><div>${t}${vz?`<br><span class="vz">${vz}</span>`:''}${sub?`<div class="sub">${sub}</div>`:''}</div></div>`;
+ openSheet('Mein Ablauf',`<div class="wf">
+ <div class="intro"><b>Monatsregel:</b> Das „Gehalt AW ${mX}“ kommt im ${mX} (bar) und plant den <b>${mN} ${yN}</b>.</div>
+ <h4>Vorher</h4><div class="grp">${st('Zahnrad → Importieren, neueste Datei aus iCloud Drive / Finanzen')}</div>
+ <h4>A · Budget (Reiter Budget, Monat ${mN})</h4><div class="grp">
+ ${st('Gehalt aus',`Gehalt AW ${mX}`)}
+ ${st('Gehalt eintragen')}
+ ${st('Familiensteuer (wenn fällig)')}
+ ${st('Sparen, Hold, Au')}
+ ${st('Bar + Notiz wofür')}
+ ${st('Sonstiges + Notiz wofür')}
+ ${st('Leerung Vormonat',`Leerung ${mX}`,`Rest auf dem Giro am letzten Tag im ${mX}`)}
+ ${st('Prüfen: „✓ Alles verteilt“, Frei auf dem Giro 97 € (+ Sonstiges)')}</div>
+ <h4>B · Einträge</h4><div class="grp">
+ ${st('Alle Ausgaben mit Datum eintragen')}
+ ${st('Puffer Sparkonto → Giro als Einnahme (Karte / Giro)','','Was hin und zurück geht und Zahlungen über Zero nicht eintragen. Gehalts-Einzahlung nicht eintragen.')}</div>
+ <h4>C · Geld</h4><div class="grp">
+ ${st('Einzahlen aufs Girokonto','','Betrag: „Einzahlen“ im Budget')}
+ ${st('Girokonto → Verteiler, ganzer Betrag',`Gehalt AW ${mX}`)}
+ ${st('Verteiler → Sparen / Offen / Au',`Sparen ${mN} · Au ${mN}`)}
+ ${st('Verteiler → Fix, 50 € + 50 €',`MG ${mN} · Zero ${mN}`)}
+ ${st(`${lastTxt(last)}${lastNote}: Girokonto → Monatssparen, ganzer Rest`,`Leerung ${mX}`)}
+ ${st('Danach: Fix → Girokonto, 50 € + 50 €',`MG ${mN} · Zero ${mN}`,'Erst nach der Leerung, sonst wird das Monatsgeld mitgeleert.')}</div>
+ <p class="note">Automatisch: am 1. Taschengeld 70 € aufs Giro, am 2. gehen Zero 50 €, Claude 22 € und iCloud 1 € ab. Bleiben 97 € frei. Startgeld im Topf Fix: 100 € bleiben immer drin.</p>
+ <h4>Danach</h4><div class="grp">${st('Zahnrad → Exportieren, alte Datei in iCloud Drive / Finanzen ersetzen')}</div>
+ <h4>Begriffe</h4><div class="grp"><dl>
+ <dt>Girokonto / EC</dt><dd>Alltagsgeld. „Karte / Giro“ in der App.</dd>
+ <dt>Hold, Au</dt><dd>Bargeld-Töpfe. Au kann auch als Topf auf dem Sparkonto liegen.</dd>
+ <dt>Sparkonto</dt><dd>Tagesgeldkonto mit Töpfen: Sparen, Offen, Verteiler, Ziele, Monatssparen, Fix, Au.</dd>
+ <dt>MG</dt><dd>Monatsgeld.</dd>
+ <dt>Zero</dt><dd>Eigenes Konto/Depot außerhalb von Giro und Sparkonto.</dd></dl></div>
+ </div>`,null,{cancel:'Schließen'});
+}
 /* ---------- Bestätigungsdialog ---------- */
 function ask(title,text,okLabel,danger){
  return new Promise(res=>{
@@ -585,6 +637,7 @@ document.addEventListener('click',async ev=>{
   case'next':ui.month=shiftMonth(ui.month,1);render();break;
   case'now':ui.month=monthKey(new Date());render();break;
   case'settings':settingsSheet();break;
+  case'workflow':workflowSheet();break;
   case'new-shift':shiftForm();break;
   case'new-entry':entryForm();break;
   case'edit-shift':shiftForm(db.shifts.find(s=>s.id===t.dataset.id));break;
