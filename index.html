@@ -174,6 +174,12 @@ nav.tabs button.on{color:var(--accent)}
 .cats .newcat input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);outline:none}
 .cats .newcat button{background:var(--accent);color:#fff}
 .cols{display:block}
+.bcols{display:flex;flex-direction:column}
+.bcols .bside{display:contents}
+.bcols #b-calc{order:-1}
+.bcols .bchk{order:2}
+.bcols .bmain{order:1}
+.bcols .bdel{order:3}
 .step.chk{width:100%;text-align:left;cursor:pointer;align-items:flex-start}
 .step.chk .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;font-size:14px;font-weight:800;margin-top:1px}
 .step.chk.done .box{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -204,11 +210,13 @@ nav.tabs button.on{color:var(--accent)}
  nav.tabs button.on{background:var(--accent-soft);color:var(--accent)}
  nav.tabs a{margin-top:auto}
  .app{max-width:none;margin:0 0 0 224px;padding:28px 40px 60px}
- .app>*{max-width:1080px}
+ .app>*{max-width:none}
  body.nonav .app{margin:0 auto;max-width:480px}
  header.top h1{font-size:34px}
  .monthbar{max-width:420px}
  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+ .cols.c3>div:nth-child(3){grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+ .cols.c3>div:nth-child(3)>*{margin-bottom:0}
  .cols>div>.card:last-child,.cols>div>.list:last-child{margin-bottom:0}
  .kpis{grid-template-columns:repeat(3,1fr);gap:14px}
  .fab{right:40px;bottom:40px}
@@ -217,6 +225,35 @@ nav.tabs button.on{color:var(--accent)}
  .sheet{left:50%;right:auto;top:50%;bottom:auto;width:580px;max-height:86vh;border-radius:20px;margin:0;transform:translate(-50%,-47%);opacity:0;transition:opacity .2s,transform .2s;box-shadow:0 20px 60px rgba(0,0,0,.25)}
  .sheet.show{transform:translate(-50%,-50%);opacity:1}
  .sheet .sb{padding-bottom:24px}
+ .sheet.wide{width:min(1180px,95vw);max-width:none;max-height:92vh}
+ .sheet.wide .bcols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+ .sheet.wide .bcols .bmain{order:0;columns:2;column-gap:16px}
+ .sheet.wide .bmain .grp{break-inside:avoid}
+ .sheet.wide .bmain .gt{break-after:avoid;margin-top:0;padding-top:12px}
+ .sheet.wide .bmain .note{break-inside:avoid}
+ .sheet.wide .bmain .bdel{column-span:all;margin-top:10px}
+ .sheet.cols2{width:min(940px,94vw);max-width:none}
+ .sheet.cols2 .sb{columns:2;column-gap:18px}
+ .sheet.cols2 .sb>*{break-inside:avoid}
+ .sheet.cols2 .sb>.btn{column-span:all}
+ .daycols{columns:2;column-gap:16px}
+ @media (min-width:1400px){
+  .cols.c3>div:nth-child(3){grid-column:auto;display:block}
+  .cols.c3>div:nth-child(3)>*{margin-bottom:12px}
+  .app{padding:28px 48px 60px}
+  .daycols{columns:3}
+  .wl{grid-template-columns:repeat(3,1fr)}
+  .wl .li{border-right:1px solid var(--line)}.wl .li:nth-child(3n){border-right:0}
+  .kpis{grid-template-columns:repeat(6,1fr)}
+  .cols.c3{grid-template-columns:repeat(3,1fr)}
+ }
+ @media (max-width:1199px){.sheet.wide{width:min(900px,95vw)} .sheet.wide .bcols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)} .sheet.wide .bcols .bmain{columns:1}}
+ .daycols .day{break-inside:avoid;padding-top:1px}
+ .wl{display:grid;grid-template-columns:1fr 1fr;column-gap:0}
+ .wl .li:nth-child(odd){border-right:1px solid var(--line)}
+ .sheet.wide .bcols .bside{display:block;position:sticky;top:0}
+ .sheet.wide .bcols .bchk{max-height:calc(92vh - 260px);overflow-y:auto;border-radius:14px}
+ .sheet.wide .bcols .bchk .gt{margin-top:4px}
 }
 </style>
 </head>
@@ -485,7 +522,7 @@ function viewHome(){
  const undated=db.entries.filter(e=>!e.date).length;
  let h='';
  if(undated)h+=`<button class="warn" data-act="goto-undated">${I.alert}<span><b>${undated} Einträge ohne Datum</b><br>Die werden in keinem Monat mitgezählt. Tippen zum Nachtragen.</span></button>`;
- h+=`<div class="cols"><div>`;
+ h+=`<div class="cols c3"><div>`;
  h+=`<div class="hero"><div class="k">Gesamt (ohne Bar)</div><div class="v">${eur(o.gesamt)}</div>
  <div class="row"><span>Giro übrig <b>${eur(o.giroUebrig)}</b></span><span>Sparkonto <b>${eur(o.sparStand)}</b></span></div></div>`;
  h+=`<div class="grid2">
@@ -496,8 +533,9 @@ function viewHome(){
   <div class="big ${o.barStand<0?'neg':''}">${eur(o.barStand)}</div>
   <div class="mini"><span>Rein</span><span>${eur(o.barRein)}</span></div><div class="mini"><span>Raus</span><span>${eur(o.barRaus)}</span></div></div></div>`;
  h+=`<div class="card acct"><div class="name"><span class="dot" style="background:var(--accent)"></span>Sparkonto${o.usePots?'<span class="note" style="margin:0 0 0 auto;font-weight:500">Summe deiner Töpfe</span>':''}</div>
-  <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="big">${eur(o.sparStand)}</div><div class="${o.sparRein<0?'neg':'pos'}" style="font-weight:650">${o.sparRein<0?'− ':'+ '}${eur(Math.abs(o.sparRein))} diesen Monat</div></div></div>`;
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="big">${eur(o.sparStand)}</div><div class="${o.sparRein<0?'neg':'pos'}" style="font-weight:650;white-space:nowrap">${o.sparRein<0?'− ':'+ '}${eur(Math.abs(o.sparRein))} diesen Monat</div></div></div>`;
  const max=Math.max(...o.cats.map(c=>c.v),1);
+ h+=`</div><div>`;
  h+=potsCard(ui.month);
  h+=`</div><div>`;
  h+=`<div class="card bars"><h3>Ausgaben ${MONATE[+ui.month.slice(5)-1]}</h3>`;
@@ -536,7 +574,7 @@ function viewWork(){
   <div class="stat"><div class="k">Gehalt</div><div class="v">${eur(w.p)}</div></div></div>
   <div class="note" style="margin:8px 0 0">${eur(st.stundenlohn)} pro Stunde, Zuschlag ${num(st.zuschlag*100)}&nbsp;%</div></div>`;
  if(!w.list.length)return h+`<div class="empty">${I.clock}<div>Noch keine Schicht in diesem Monat.<br>Tippe auf + zum Eintragen.</div></div>`;
- h+=`<div class="list">`+w.list.map(s=>{const x=shiftHours(s);const d=new Date(s.date+'T12:00');
+ h+=`<div class="list wl">`+w.list.map(s=>{const x=shiftHours(s);const d=new Date(s.date+'T12:00');
   return`<button class="li" data-act="edit-shift" data-id="${s.id}"><div class="ic" style="background:var(--accent-soft);color:var(--accent);flex-direction:column;line-height:1"><span style="font-size:16px">${d.getDate()}</span><span style="font-size:10px;font-weight:600">${d.toLocaleDateString('de-DE',{weekday:'short'})}</span></div>
   <div class="mid"><div class="t">${s.start}–${s.end}</div><div class="s">${s.pause?s.pause+' Min Pause':'keine Pause'}${s.zuschlagH?' · '+num(s.zuschlagH)+' h mit Zuschlag':''}</div></div>
   <div class="amt">${eur(x*st.stundenlohn)}<small>${hrs(x)}</small></div></button>`}).join('')+`</div>`;
@@ -554,7 +592,7 @@ function viewBudget(){
  const X=shiftMonth(ui.month,-1),aus=b.gehaltAus||defaultGehaltAus(ui.month);
  const cl=checkSteps(ui.month),dn=doneOf(ui.month),nDone=cl.filter(x=>dn.includes(x.id)).length,next=cl.find(x=>!dn.includes(x.id));
  const row=(l,v,cls='')=>v?`<div class="r ${cls}"><span>${l}</span><span>${eur(v)}</span></div>`:'';
- let h=`<div class="cols"><div>`;
+ let h=`<div class="cols c3"><div>`;
  h+=`<div class="hero"><div class="k">${esc(aus)}</div><div class="v">${eur(b.gehalt)}</div>
   <div class="row"><span>Laut Arbeitszeit <b>${eur(prevPay)}</b></span>${b.gehalt?`<span>Aufgerundet <b>${b.gehalt-prevPay>=0?'+ ':'− '}${eur(Math.abs(b.gehalt-prevPay))}</b></span>`:''}<span>+ Taschengeld <b>${eur(b.taschengeld)}</b></span></div></div>`;
  h+=`<div style="margin:-2px 0 12px">${c.probe===null?'<span class="chip ok" style="background:var(--card2);color:var(--ink2)">Noch kein Gehalt eingetragen</span>':Math.abs(c.probe)<0.005?'<span class="chip ok">✓ Alles verteilt</span>':`<span class="chip bad">${c.probe>0?'Noch '+eur(c.probe)+' nicht verteilt':eur(-c.probe)+' zu viel verteilt'}</span>`}</div>`;
@@ -562,6 +600,7 @@ function viewBudget(){
   <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">Checkliste ${MONATE[+ui.month.slice(5)-1]}</h3><span style="font-weight:650;color:var(--accent)">${nDone} von ${cl.length}</span></div>
   <div class="prog"><div style="width:${nDone/cl.length*100}%"></div></div>
   <div style="font-size:14px;color:var(--ink2)">${next?'Als Nächstes: <b style="color:var(--ink)">'+next.t+'</b>'+(next.vz?' · '+next.vz:''):'✓ Alles erledigt'}</div></button>`;
+ h+=potsCard(ui.month,'Töpfe nach diesem Budget');
  h+=`</div><div>`;
  if(pots().length&&((b.sparen&&!b.sparenTopf)||(b.leerung&&!b.leerungTopf)))h+=`<button class="warn" data-act="edit-budget">${I.alert}<span><b>${b.sparen&&!b.sparenTopf?'Sparen':'Leerung'} ist keinem Topf zugeordnet.</b><br>Dann zählt es im Sparkonto nicht mit. Tippen und unter „Verteilen“ einen Topf wählen.</span></button>`;
  h+=`<div class="card flow"><h3>Bar behalten</h3>${row('Familiensteuer',b.familiensteuer)}${row('Hold',b.hold)}${row('Au',b.au)}${row('Bar ins Portemonnaie'+(b.barNotiz?' ('+esc(b.barNotiz)+')':''),b.bar)}
@@ -569,6 +608,7 @@ function viewBudget(){
  h+=`<div class="card flow"><h3>Aufs Konto</h3><div class="r"><span>Einzahlen</span><span>${eur(c.einzahlung)}</span></div>
   ${row('→ Sparkonto'+(b.sparenTopf&&potOf(b.sparenTopf)?' ('+esc(potOf(b.sparenTopf).name)+')':''),b.sparen)}${Object.entries(b.pots).map(([id,x])=>row('→ Topf '+esc(refLabel('pot:'+id)),+x)).join('')}${row('→ Monatsgeld (Giro)',b.monatsgeld)}${!b.zeroImGiro?row('→ Zero',b.zero):''}${row('→ Sonstiges'+(b.sonstigesNotiz?' ('+esc(b.sonstigesNotiz)+')':''),b.sonstiges)}
   ${b.leerung?`<div class="r"><span>Leerung Vormonat → Sparkonto</span><span>${eur(b.leerung)}</span></div>`:''}</div>`;
+ h+=`</div><div>`;
  h+=`<div class="card flow"><h3>Girokonto im Monat</h3>${row('Monatsgeld',b.monatsgeld)}${row('Sonstiges',b.sonstiges)}${row('Taschengeld',b.taschengeld)}
   ${row('− Claude',b.claude)}${row('− iCloud',b.icloud)}${b.zeroImGiro?row('− Zero',b.zero):''}
   <div class="r tot"><span>Frei auf dem Giro</span><span class="${c.freiGiro<0?'neg':''}">${eur(c.freiGiro)}</span></div></div>`;
@@ -606,7 +646,7 @@ function viewEntries(){
  if(undated.length)h+=`<div class="dayhdr" id="undated" style="color:var(--amber)">Ohne Datum (zählen nirgends mit)</div><div class="list">${undated.map(entryRow).join('')}</div>`;
  if(!mon.length)return h+`<div class="empty">${I.list}<div>Keine Einträge in diesem Monat.<br>Tippe auf + für eine Ausgabe.</div></div>`;
  const groups={};mon.forEach(e=>(groups[e.date]=groups[e.date]||[]).push(e));
- Object.keys(groups).sort().reverse().forEach(d=>{h+=`<div class="dayhdr">${fmtDate(d)}</div><div class="list">${groups[d].map(entryRow).join('')}</div>`});
+ h+=`<div class="daycols">`;Object.keys(groups).sort().reverse().forEach(d=>{h+=`<div class="day"><div class="dayhdr">${fmtDate(d)}</div><div class="list">${groups[d].map(entryRow).join('')}</div></div>`});h+=`</div>`;
  return h;
 }
 
@@ -615,7 +655,7 @@ let sheetEl=null,scrimEl=null,sheetSave=null;
 function openSheet(title,body,onSave,opts={}){
  closeSheet(true);
  scrimEl=document.createElement('div');scrimEl.className='scrim';
- sheetEl=document.createElement('div');sheetEl.className='sheet';
+ sheetEl=document.createElement('div');sheetEl.className='sheet'+(opts.wide?' wide':'')+(opts.cols2?' cols2':'');
  sheetEl.innerHTML=`<div class="sh"><button data-act="sheet-cancel">${opts.cancel||'Abbrechen'}</button><h2>${title}</h2><button class="save ${onSave?'':'hidden'}" data-act="sheet-save">Sichern</button></div><div class="sb">${body}</div>`;
  document.body.append(scrimEl,sheetEl);sheetSave=onSave;
  scrimEl.addEventListener('click',()=>closeSheet());
@@ -666,7 +706,7 @@ function entryForm(e){
   if(!n.betrag){toast('Betrag eingeben');return false}
   if(!n.date){toast('Datum eingeben');return false}
   if(isNew)db.entries.push(n);else{const o=db.entries.find(x=>x.id===e.id);delete o.von;delete o.nach;Object.assign(o,n)}
-  save();ui.month=n.date.slice(0,7);toast(isNew?'Eintrag gespeichert':'Geändert');return true});
+  save();ui.month=n.date.slice(0,7);toast(isNew?'Eintrag gespeichert':'Geändert');return true},{cols2:true});
  const body=el.querySelector('.sb');
  const draw=()=>{
   if(body.querySelector('#e-newcat'))newCatDraft=body.querySelector('#e-newcat').value;
@@ -707,9 +747,9 @@ function budgetForm(){
  const prevPay=workMonth(shiftMonth(k,-1)).p;
  const wX=workMonth(shiftMonth(k,-1));
  const el=openSheet('Budget '+monthName(k),`
-  <div class="calc" id="b-calc"></div>
+  <div class="bcols"><div class="bmain">
   <div class="gt">Einnahmen</div><div class="grp">${f('b-gehaltAus','Gehalt aus',b.gehaltAus||defaultGehaltAus(k))}
-   <div class="fld ro"><label>Lohn laut Arbeitszeit<small>${MONATE[+shiftMonth(k,-1).slice(5)-1]}: ${num(wX.h)} Std an ${wX.days} Tagen</small></label><span style="margin-left:auto">${eur(prevPay)}</span><button class="minibtn" data-act="take-lohn" data-v="${prevPay}">übernehmen</button></div>
+   <div class="fld ro"><label style="flex:1;min-width:0">Lohn laut Arbeitszeit<small>${MONATE[+shiftMonth(k,-1).slice(5)-1]}: ${num(wX.h)} Std an ${wX.days} Tagen</small></label><span style="margin-left:auto">${eur(prevPay)}</span><button class="minibtn" data-act="take-lohn" data-v="${prevPay}">übernehmen</button></div>
    ${fm('b-gehalt','Gehalt erhalten',b.gehalt)}
    <div class="fld ro"><label>Aufgerundet</label><span id="b-diff">–</span></div>
    ${fm('b-taschengeld','Taschengeld',b.taschengeld)}</div>
@@ -720,16 +760,27 @@ function budgetForm(){
    <button class="fld" data-act="new-pot" style="width:100%;color:var(--accent);font-weight:600;justify-content:flex-start;gap:8px">${svgI('<path d="M12 5v14M5 12h14"/>')}Neuer Topf</button></div>
   <div class="gt">Fixkosten</div><div class="grp">${fm('b-claude','Claude',b.claude)}${fm('b-icloud','iCloud',b.icloud)}${fm('b-zero','Zero',b.zero)}
    <div class="fld"><label>Zero über Monatsgeld zahlen<small>Aus: Zero geht direkt vom Gehalt ab</small></label><label class="toggle"><input type="checkbox" id="b-zeroImGiro" ${b.zeroImGiro?'checked':''}><span></span></label></div></div>
-  <div class="gt">Noch zu tun (<span class="chk-prog">${checkSteps(k).filter(x=>doneOf(k).includes(x.id)).length} von ${checkSteps(k).length}</span>)</div>
-  <div class="wf">${checklistHtml(k)}</div>
-  <button class="btn danger" data-act="del-budget" style="margin-top:6px">Budget für diesen Monat löschen</button>`,
+  <button class="btn danger bdel" data-act="del-budget" style="margin-top:6px">Budget für diesen Monat löschen</button>
+  </div><div class="bside">
+  <div class="calc" id="b-calc"></div>
+  ${pots().length?`<div class="grp" style="padding:4px 14px 8px" id="b-potsview"></div>`:''}
+  <div class="bchk"><div class="gt">Noch zu tun (<span class="chk-prog">${checkSteps(k).filter(x=>doneOf(k).includes(x.id)).length} von ${checkSteps(k).length}</span>)</div>
+  <div class="wf">${checklistHtml(k)}</div></div>
+  </div></div>`,
  ()=>{const n={done:(db.budget[k]&&db.budget[k].done)||[],pots:readPots(),sparenTopf:sheetEl.querySelector('#b-sparenTopf')?.value||'',leerungTopf:sheetEl.querySelector('#b-leerungTopf')?.value||'',gehaltAus:v('b-gehaltAus').trim(),barNotiz:v('b-barNotiz').trim(),sonstigesNotiz:v('b-sonstigesNotiz').trim(),zeroImGiro:sheetEl.querySelector('#b-zeroImGiro').checked};
-  BUDGET_FIELDS.forEach(x=>n[x]=pn(v('b-'+x)));db.budget[k]=n;save();toast('Budget gespeichert');return true});
+  BUDGET_FIELDS.forEach(x=>n[x]=pn(v('b-'+x)));db.budget[k]=n;save();toast('Budget gespeichert');return true},{wide:true});
  const upd=()=>{const n={zeroImGiro:el.querySelector('#b-zeroImGiro').checked};BUDGET_FIELDS.forEach(x=>n[x]=pn(v('b-'+x)));n.potSum=Object.values(readPots()).reduce((a,x)=>a+x,0);const c=budgetCalc(n);
   el.querySelector('#b-calc').innerHTML=`<div class="r"><span>Bar gesamt</span><b>${eur(c.barGesamt)}</b></div><div class="r"><span>Einzahlen aufs Konto</span><b>${eur(c.einzahlung)}</b></div>
   <div class="r"><span>Frei auf dem Giro</span><b>${eur(c.freiGiro)}</b></div>
   <div class="r"><span>Noch zu verteilen</span><b class="${c.probe&&Math.abs(c.probe)>=0.005?'neg':''}">${c.probe===null?'–':eur(c.probe)}</b></div>`;
   el.querySelector('#b-diff').textContent=n.gehalt?(n.gehalt-prevPay>=0?'+ ':'− ')+eur(Math.abs(n.gehalt-prevPay)):'–'};
+ const updPots=()=>{const pv=el.querySelector('#b-potsview');if(!pv)return;const planned=readPots();const st=el.querySelector('#b-sparenTopf')?.value,lt=el.querySelector('#b-leerungTopf')?.value;
+  const saved=db.budget[k]||{};
+  pv.innerHTML='<div class="gt" style="margin:8px 0 4px">Töpfe nach diesem Budget</div>'+pots().map(p=>{
+   const before=potBalance(p.id,k)-(+((saved.pots||{})[p.id])||0)-(saved.sparenTopf===p.id?+saved.sparen||0:0)-(saved.leerungTopf===p.id?+saved.leerung||0:0);
+   const add=(planned[p.id]||0)+(st===p.id?pn(v('b-sparen')):0)+(lt===p.id?pn(v('b-leerung')):0);
+   return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px"><span style="display:flex;align-items:center;gap:8px"><span style="color:${p.c};display:flex">${CI[p.i]||CI.Sparschwein}</span>${esc(p.name)}</span><span>${add?'<span class="pos" style="margin-right:8px">+ '+eur(add)+'</span>':''}<b>${eur(before+add)}</b></span></div>`}).join('')};
+ el.addEventListener('input',updPots);el.addEventListener('change',updPots);updPots();
  el.addEventListener('input',upd);el.addEventListener('change',upd);upd();
 }
 
@@ -756,7 +807,7 @@ function settingsSheet(){
   <button class="btn danger" data-act="wipe">Alle Daten auf diesem Gerät löschen</button>
   <p class="note" style="text-align:center;margin-top:14px">Deine Daten liegen nur in diesem Browser auf diesem Gerät.</p>`,
  ()=>{st.stundenlohn=pn(v('st-lohn'));st.zuschlag=pn(v('st-zu'))/100;st.startLabel=v('st-label').trim();st.samstagAb=v('st-sa')||'13:00';st.startBar=pn(v('st-bar'));st.startSpar=pn(v('st-spar'));
-  ['taschengeld','monatsgeld','familiensteuer','claude','icloud','zero'].forEach(x=>vo[x]=pn(v('vo-'+x)));save();toast('Gespeichert');return true},{cancel:'Schließen'});
+  ['taschengeld','monatsgeld','familiensteuer','claude','icloud','zero'].forEach(x=>vo[x]=pn(v('vo-'+x)));save();toast('Gespeichert');return true},{cancel:'Schließen',cols2:true});
 }
 
 
