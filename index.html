@@ -422,6 +422,16 @@ const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','S
 const KEY='finanzen-app-v1', BACKUP='finanzen-app-v1-vor-import', UI='finanzen-app-ui';
 const BUDGET_FIELDS=['gehalt','taschengeld','claude','icloud','zero','familiensteuer','sparen','hold','au','monatsgeld','bar','sonstiges','leerung'];
 
+/* ---------- Farbe der App ---------- */
+const THEMES={
+ gruen:{l:'Grün',a:'#1f6f54',s:'#e3f0ea',da:'#5cc49a',ds:'#1e3329',dh:'#1f4d3b'},
+ blau:{l:'Blau',a:'#2361ad',s:'#e2ebf7',da:'#73a9ef',ds:'#1b2a3e',dh:'#1d3a60'},
+ petrol:{l:'Petrol',a:'#16707a',s:'#dff0f1',da:'#5cc1c9',ds:'#173335',dh:'#1a4a4f'},
+ lila:{l:'Lila',a:'#6a4fb3',s:'#ece7f7',da:'#a98ff0',ds:'#2a2340',dh:'#3b2d63'}};
+function applyTheme(){const t=THEMES[(db&&db.settings&&db.settings.theme)||'gruen']||THEMES.gruen;
+ let el=document.getElementById('themecss');if(!el){el=document.createElement('style');el.id='themecss';document.head.append(el)}
+ el.textContent=`:root{--accent:${t.a};--accent-soft:${t.s}}.fab{box-shadow:0 6px 20px ${t.a}59}@media (prefers-color-scheme: dark){:root{--accent:${t.da};--accent-soft:${t.ds}}.hero{background:${t.dh}}}`;
+}
 /* ---------- Speicher ---------- */
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
@@ -553,6 +563,7 @@ function overview(k){
 const $app=document.getElementById('app'),$tabs=document.getElementById('tabs'),$fab=document.getElementById('fab');
 const TABS=[{k:'home',l:'Übersicht',i:I.home},{k:'work',l:'Arbeit',i:I.clock},{k:'budget',l:'Budget',i:I.pie},{k:'entries',l:'Einträge',i:I.list},{k:'dash',l:'Dashboard',i:I.dash},{k:'notes',l:'Notizen',i:I.note}];
 function render(){
+ applyTheme();
  if(!db){renderWelcome();return}
  document.body.classList.remove('nonav');
  $tabs.classList.remove('hidden');
@@ -812,13 +823,13 @@ function assetRow(a){const c=assetCalc(a);
  <div class="amt">${eur(c.wert)}<small>${c.hasKurs?gewTxt(c.gew,c.pct):'zum Kaufkurs'}</small></div></button>`}
 function assetsHomeCard(){
  if(!assets().length)return'';const t=assetTotals();
- return`<button class="card acct" data-act="goto-notes" style="display:block;width:100%;text-align:left"><div class="name"><span class="dot" style="background:#a87b12"></span>Was ich habe<span class="note" style="margin:0 0 0 auto;font-weight:500">nicht in Gesamt</span></div>
+ return`<button class="card acct" data-act="goto-notes" style="display:block;width:100%;text-align:left"><div class="name"><span class="dot" style="background:var(--accent)"></span>Was ich habe<span class="note" style="margin:0 0 0 auto;font-weight:500">nicht in Gesamt</span></div>
  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0 10px;flex-wrap:wrap"><div class="big">${eur(t.wert)}</div><div style="font-weight:650">${t.withK?gewTxt(t.gew,t.pct):'<span class="note" style="margin:0">zum Kaufkurs</span>'}</div></div>
  <div class="mini" style="flex-wrap:wrap;gap:0 10px"><span>${t.n} ${t.n===1?'Anlage':'Anlagen'}</span><span>investiert ${eur(t.inv)}</span></div></button>`}
 function viewNotes(){
  const as=assets(),t=assetTotals();
  let h=`<div class="cols"><div>`;
- h+=`<div class="hero" style="background:#7a5a12"><div class="k">Was ich habe</div><div class="v">${eur(t.wert)}</div>
+ h+=`<div class="hero"><div class="k">Was ich habe</div><div class="v">${eur(t.wert)}</div>
   <div class="row"><span>Investiert <b>${eur(t.inv)}</b></span>${t.withK?`<span>Gewinn/Verlust <b>${t.gew<0?'− ':'+ '}${eur(Math.abs(t.gew))}${t.pct!=null?' ('+(t.pct<0?'−':'+')+num(Math.abs(t.pct))+' %)':''}</b></span>`:''}</div></div>`;
  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 4px 8px"><div class="dayhdr" style="margin:0">Anlagen</div><button class="minibtn" data-act="new-asset">+ Anlage</button></div>`;
  if(as.length)h+=`<div class="list">${as.map(assetRow).join('')}</div>`+(t.withK<as.length?`<p class="note" style="margin:-4px 4px 14px">Ohne aktuellen Kurs zählt der Kaufkurs. Den Kurs trägst du in der Anlage selbst ein, z. B. aus deiner Bank-App.</p>`:'');
@@ -831,7 +842,7 @@ function viewNotes(){
  return h}
 function noteDate(iso){if(!iso)return'';const d=new Date(iso);return d.toLocaleDateString('de-DE',{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}
 function noteRow(n,hl){hl=hl||esc;const first=(n.text||'').split('\n').map(x=>x.trim()).filter(Boolean).join(' · ');
- return`<button class="li" data-act="edit-note" data-id="${n.id}" style="align-items:flex-start"><div class="ic" style="background:var(--amber-soft);color:var(--amber)">${I.note.replace('<svg','<svg style="width:20px;height:20px"')}</div><div class="mid"><div class="t">${n.pin?'<span class="pin">★</span> ':''}${hl(n.title||'Ohne Titel')}</div><div class="s npre">${first?hl(first.slice(0,180)):'leer'}</div></div><div class="amt" style="font-weight:500;font-size:13px;color:var(--ink3)">${noteDate(n.updatedAt)}</div></button>`}
+ return`<button class="li" data-act="edit-note" data-id="${n.id}"><div class="ic" style="background:var(--amber-soft);color:var(--amber)">${I.note.replace('<svg','<svg style="width:20px;height:20px"')}</div><div class="mid"><div class="t">${n.pin?'<span class="pin">★</span> ':''}${hl(n.title||'Ohne Titel')}</div><div class="s npre">${first?hl(first.slice(0,180)):'leer'}</div></div><div class="amt" style="font-weight:500;font-size:13px;color:var(--ink3)">${noteDate(n.updatedAt)}</div></button>`}
 function notesBody(){
  const q=(ui.nq||'').trim().toLowerCase();
  let list=[...notes()].sort((a,b)=>(+!!b.pin-+!!a.pin)||(b.updatedAt||'').localeCompare(a.updatedAt||''));
@@ -1061,6 +1072,7 @@ function settingsSheet(){
    <p class="note" style="margin:10px 0 0">${isIOS()?'Exportieren öffnet das Teilen-Menü. Dort „In Dateien sichern“ wählen und in iCloud Drive speichern, z. B. im Ordner Finanzen. Gleichen Namen behalten und ersetzen.':'Exportieren lädt „Finanzen-Daten.json“ herunter. Danach die Datei in iCloud Drive (z. B. Ordner Finanzen) verschieben, damit iPhone und iPad sie finden.'}</p>
   </div>
   <button class="btn sec" data-act="workflow" style="margin:6px 0 4px">Mein Ablauf</button>
+  <div class="gt">Farbe der App</div><div class="grp"><div class="cats" id="themes">${Object.entries(THEMES).map(([k,t])=>`<button data-act="set-theme" data-theme="${k}" class="${(st.theme||'gruen')===k?'on':''}" style="${(st.theme||'gruen')===k?'background:'+t.a+';color:#fff':''}"><span style="width:16px;height:16px;border-radius:8px;background:${t.a};box-shadow:0 0 0 2px #fff8"></span>${t.l}</button>`).join('')}</div></div>
   <div class="gt">Lohn</div><div class="grp">${fm('st-lohn','Stundenlohn',st.stundenlohn)}
    <div class="fld"><label for="st-zu">Zuschlag</label><input id="st-zu" inputmode="decimal" value="${num(st.zuschlag*100)}"><span class="unit">%</span></div>
    <div class="fld"><label for="st-sa">Zuschlag samstags ab<small>Sonntags immer ganzer Tag</small></label><input id="st-sa" type="time" value="${st.samstagAb||'13:00'}"></div></div>
@@ -1405,6 +1417,7 @@ document.addEventListener('click',async ev=>{
    (t.dataset.kind==='pot'?potsSheet:catsSheet)();requestAnimationFrame(()=>{if(sheetEl){sheetEl.classList.add('show');scrimEl.classList.add('show');sheetEl.querySelector('.sb').scrollTop=top}});break}
   case'new-pot':potEditSheet();break;
   case'new-choose':chooseSheet();break;
+  case'set-theme':{db.settings.theme=t.dataset.theme;save();render();const box=sheetEl&&sheetEl.querySelector('#themes');if(box)box.querySelectorAll('[data-theme]').forEach(b=>{const on=b.dataset.theme===db.settings.theme;b.classList.toggle('on',on);b.style.background=on?THEMES[b.dataset.theme].a:'';b.style.color=on?'#fff':''});toast('Farbe: '+THEMES[db.settings.theme].l);break}
   case'new-asset':assetForm();break;
   case'edit-asset':assetForm(t.dataset.id);break;
   case'new-note':noteForm();break;
