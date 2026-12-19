@@ -889,7 +889,7 @@ function budgetForm(){
    ${fm('b-gehalt','Gehalt erhalten',b.gehalt)}
    <div class="fld ro"><label>Aufgerundet</label><span id="b-diff">–</span></div>
    ${fm('b-taschengeld','Taschengeld',b.taschengeld)}</div>
-  <div class="gt">Bar behalten</div><div class="grp">${fm('b-familiensteuer','Familiensteuer',b.familiensteuer)}${fm('b-hold','Hold',b.hold)}${fm('b-au','Au',b.au)}${fm('b-bar','Bar (Portemonnaie)',b.bar)}${f('b-barNotiz','Notiz Bar',b.barNotiz,'text','placeholder="optional"')}</div>
+  <div class="gt">Bar behalten</div><div class="grp">${fm('b-familiensteuer','Familiensteuer',b.familiensteuer)}${fm('b-hold','Hold',b.hold)}${b.au?fm('b-au','Au bar (alt)',b.au):'<input type="hidden" id="b-au" value="0">'}${fm('b-bar','Bar (Portemonnaie)',b.bar)}${f('b-barNotiz','Notiz Bar',b.barNotiz,'text','placeholder="optional"')}</div>
   <div class="gt">Verteilen</div><div class="grp">${fm('b-sparen','Sparkonto',b.sparen)}${fm('b-monatsgeld','Monatsgeld',b.monatsgeld)}${fm('b-sonstiges','Sonstiges',b.sonstiges)}${f('b-sonstigesNotiz','Notiz Sonstiges',b.sonstigesNotiz,'text','placeholder="optional"')}${fm('b-leerung','Leerung Vormonat',b.leerung)}
    ${pots().length?`<div class="fld"><label for="b-sparenTopf">Sparen geht in Topf</label><select id="b-sparenTopf">${potSelOpts(b.sparenTopf)}</select></div><div class="fld"><label for="b-leerungTopf">Leerung geht in Topf</label><select id="b-leerungTopf">${potSelOpts(b.leerungTopf)}</select></div>`:''}</div>
   <div class="gt">In Töpfe</div><div class="grp">${pots().map(pt=>`<div class="fld"><label for="bp-${pt.id}" style="display:flex;align-items:center;gap:10px"><span style="color:${pt.c};display:flex">${CI[pt.i]||CI.Sparschwein}</span>${esc(pt.name)}</label><input id="bp-${pt.id}" class="money" inputmode="decimal" value="${esc(fmtMoney(+b.pots[pt.id]||0))}" placeholder="0,00"><span class="unit">€</span></div>`).join('')}
@@ -959,24 +959,22 @@ function checkSteps(N){
  let lastTxt=lt(last);const wd=last.getDay();
  if(wd===0||wd===6){const v=new Date(last);v.setDate(v.getDate()-(wd===0?2:1));lastTxt=lt(v)+' (31. ist Wochenende)'.replace('31',String(last.getDate()))}
  return[
- {id:'imp',sec:'Vorher',t:'Importieren',sub:'Zahnrad → Importieren, neueste Datei aus iCloud Drive / Finanzen'},
- {id:'a1',sec:'A · Budget',t:'Gehalt aus eintragen',vz:`Gehalt AW ${mX}`},
- {id:'a2',sec:'A · Budget',t:'Gehalt erhalten eintragen',sub:'Lohn laut Arbeitszeit steht daneben, Aufrundung rechnet die App'},
- {id:'a3',sec:'A · Budget',t:'Familiensteuer (wenn fällig)'},
- {id:'a4',sec:'A · Budget',t:'Sparen, Hold, Au'},
- {id:'a5',sec:'A · Budget',t:'Bar + Notiz wofür'},
- {id:'a6',sec:'A · Budget',t:'Sonstiges + Notiz wofür'},
- {id:'a7',sec:'A · Budget',t:'Leerung Vormonat',vz:`Leerung ${mX}`,sub:`Rest auf dem Giro am letzten Tag im ${mX}`},
- {id:'a8',sec:'A · Budget',t:'Prüfen',sub:'„✓ Alles verteilt“, Frei auf dem Giro 97 € (+ Sonstiges)'},
- {id:'b1',sec:'B · Einträge',t:'Alle Ausgaben mit Datum eintragen'},
- {id:'b2',sec:'B · Einträge',t:'Puffer Sparkonto → Giro als Einnahme',sub:'Hin und zurück, Zero-Zahlungen und die Gehalts-Einzahlung nicht eintragen'},
- {id:'c1',sec:'C · Geld',t:'Einzahlen aufs Girokonto',sub:'Betrag: „Einzahlen“ im Budget'},
- {id:'c2',sec:'C · Geld',t:'Girokonto → Verteiler, ganzer Betrag',vz:`Gehalt AW ${mX}`},
- {id:'c3',sec:'C · Geld',t:'Verteiler → Sparen / Offen / Au',vz:`Sparen ${mN} · Au ${mN}`},
- {id:'c4',sec:'C · Geld',t:'Verteiler → Fix, 50 € + 50 €',vz:`MG ${mN} · Zero ${mN}`},
- {id:'c5',sec:'C · Geld',t:`${lastTxt}: Girokonto → Monatssparen, ganzer Rest`,vz:`Leerung ${mX}`},
- {id:'c6',sec:'C · Geld',t:'Danach: Fix → Girokonto, 50 € + 50 €',vz:`MG ${mN} · Zero ${mN}`,sub:'Erst nach der Leerung, sonst wird das Monatsgeld mitgeleert'},
- {id:'exp',sec:'Danach',t:'Exportieren',sub:'Zahnrad → Exportieren, alte Datei in iCloud Drive / Finanzen ersetzen'}];
+ {id:'imp',sec:'Vorher',t:'Holen',sub:'Oben auf „Holen“, neueste Datei aus iCloud Drive / Finanzen'},
+ {id:'n_a1',sec:'A · Budget',t:'Gehalt aus eintragen',vz:`Gehalt AW ${mX}`},
+ {id:'n_a2',sec:'A · Budget',t:'Gehalt erhalten eintragen',sub:'Lohn laut Arbeitszeit steht daneben, Aufrundung rechnet die App'},
+ {id:'n_a3',sec:'A · Budget',t:'Bar behalten: Familiensteuer (wenn fällig), Hold, Bar',sub:'Au ist digital und gehört nicht hierhin'},
+ {id:'n_a4',sec:'A · Budget',t:'Töpfe verteilen: Sparen, Au usw.',sub:'Im Bereich „In Töpfe“ bzw. „Sparen geht in Topf“'},
+ {id:'n_a5',sec:'A · Budget',t:'Sonstiges + Notiz wofür (falls nötig)'},
+ {id:'n_a6',sec:'A · Budget',t:'Prüfen',sub:'„✓ Alles verteilt“, Frei auf dem Giro 97 € (+ Sonstiges)'},
+ {id:'n_b1',sec:'B · Einträge',t:'Alle Ausgaben mit Datum eintragen'},
+ {id:'n_b2',sec:'B · Einträge',t:'Puffer Sparkonto → Giro als Umbuchung',sub:'Hin und zurück, Zero-Zahlungen und die Gehalts-Einzahlung nicht eintragen'},
+ {id:'n_c1',sec:'C · Geld',t:'Bargeld aufs Girokonto einzahlen',sub:'Betrag: „Einzahlen“ im Budget'},
+ {id:'n_c2',sec:'C · Geld',t:'Girokonto → Monatssparen',vz:`Leerung ${mX}`,sub:`Vor Monatsende eingezahlt: Kontostand minus Einzahlung. Sonst am ${lastTxt} den ganzen Rest.`},
+ {id:'n_c3',sec:'C · Geld',t:`Nur wenn Gehalt erst nach Monatsende: ${lastTxt} Giropuffer → Girokonto, 100 €`,vz:`MG ${mN}`},
+ {id:'n_c4',sec:'C · Geld',t:'Girokonto → Spartöpfe laut Budget',vz:`Sparen ${mN} · Au ${mN}`},
+ {id:'n_c5',sec:'C · Geld',t:'Nur wenn der Puffer genutzt wurde: Girokonto → Giropuffer, 100 €',vz:'Puffer'},
+ {id:'n_c6',sec:'C · Geld',t:'Prüfen: nach Taschengeld (+70) und Abbuchungen am 2. (−73) sind 97 € frei'},
+ {id:'exp',sec:'Danach',t:'Sichern',sub:'Oben auf „Sichern“, Datei in iCloud Drive / Finanzen ersetzen'}];
 }
 function checklistHtml(N){
  const dn=doneOf(N);let h='',sec='';
@@ -993,11 +991,11 @@ function workflowSheet(N){
  openSheet('Ablauf '+monthName(N),`<div class="wf">
  <div class="intro"><b>Monatsregel:</b> Das „Gehalt AW ${mX}“ kommt im ${mX} (bar) und plant den <b>${monthName(N)}</b>.${db.budget[N]?` Erledigt: <b class="chk-prog">${cl.filter(x=>doneOf(N).includes(x.id)).length} von ${cl.length}</b>`:'<br>Für diesen Monat gibt es noch kein Budget. Abhaken geht, sobald es angelegt ist.'}</div>
  ${checklistHtml(N)}
- <p class="note">Automatisch: am 1. Taschengeld 70 € aufs Giro, am 2. gehen Zero 50 €, Claude 22 € und iCloud 1 € ab. Bleiben 97 € frei. Startgeld im Topf Fix: 100 € bleiben immer drin.</p>
+ <p class="note">Automatisch: am 1. Taschengeld 70 € aufs Giro, am 2. gehen Zero 50 €, Claude 22 € und iCloud 1 € ab. Bleiben 97 € frei. Der Giropuffer (100 €) überbrückt, wenn das Gehalt erst nach Monatsende kommt.</p>
  <h4>Begriffe</h4><div class="grp"><dl>
  <dt>Girokonto / EC</dt><dd>Alltagsgeld. „Karte / Giro“ in der App.</dd>
- <dt>Hold, Au</dt><dd>Bargeld-Töpfe. Au kann auch als Topf auf dem Sparkonto liegen.</dd>
- <dt>Sparkonto</dt><dd>Tagesgeldkonto mit Töpfen: Sparen, Offen, Verteiler, Ziele, Monatssparen, Fix, Au.</dd>
+ <dt>Hold</dt><dd>Bargeld-Topf.</dd><dt>Au</dt><dd>Topf auf dem Sparkonto, digital.</dd>
+ <dt>Sparkonto</dt><dd>Tagesgeldkonto mit Töpfen: Sparen, Offen, Ziele, Monatssparen, Au, Giropuffer.</dd>
  <dt>MG</dt><dd>Monatsgeld.</dd>
  <dt>Zero</dt><dd>Eigenes Konto/Depot außerhalb von Giro und Sparkonto.</dd></dl></div>
  </div>`,null,{cancel:'Schließen'});
