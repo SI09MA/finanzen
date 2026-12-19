@@ -50,12 +50,12 @@ header.top h1{font-size:30px;font-weight:750;letter-spacing:-.02em;margin:0}
 .hero .v{font-size:40px;font-weight:750;letter-spacing:-.02em;margin:2px 0 10px}
 .hero .row{display:flex;gap:18px;font-size:14px;opacity:.92;flex-wrap:wrap}
 .hero .row b{font-weight:650}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
 .grid2 .card{margin:0}
 .acct .name{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
 .dot{width:10px;height:10px;border-radius:5px;flex:none}
 .acct .big{font-size:26px;font-weight:720;letter-spacing:-.01em;margin:6px 0 8px}
-.acct .mini{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding:2px 0}
+.acct .mini{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink2);padding:2px 0}
 .pos{color:var(--green)} .neg{color:var(--red)}
 .bars .b{margin:10px 0}
 .bars .bt{display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px}
@@ -232,6 +232,17 @@ nav.tabs button.on{color:var(--accent)}
 .chart g.on .bar{opacity:.75}
 #tip{position:fixed;z-index:95;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:7px 10px;border-radius:9px;opacity:0;transition:opacity .12s;white-space:nowrap}
 #tip.show{opacity:1}
+.notebox{width:100%;min-height:260px;border:0;background:transparent;outline:none;padding:12px 14px;font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;resize:vertical;color:var(--ink)}
+.notebox.sm{min-height:110px}
+.ntitle{width:100%;border:0;background:transparent;outline:none;padding:14px;font-size:20px;font-weight:700;border-bottom:1px solid var(--line)}
+.buy{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:center;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}
+.buy input{border:1px solid var(--line);border-radius:9px;background:var(--card2);padding:8px;min-width:0;width:100%;font-size:15px;text-align:right;outline:none}
+.buy input[type=date]{text-align:left;-webkit-appearance:none;appearance:none}
+.buy .x{width:30px;height:30px;border-radius:15px;display:grid;place-items:center;color:var(--red);background:var(--red-soft);font-weight:700}
+.buyhd{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;padding:10px 10px 0 14px;font-size:12px;color:var(--ink3)}
+.npre{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pin{color:var(--amber);font-size:13px}
+@media (max-width:420px){nav.tabs button,nav.tabs a{font-size:10px;letter-spacing:-.01em}nav.tabs button svg,nav.tabs a svg{width:24px;height:24px}}
 @media (min-width:760px){
  nav.tabs{top:0;bottom:0;right:auto;width:224px;border-top:0;border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 22px) 12px 20px;justify-content:flex-start}
  nav.tabs .in{flex-direction:column;gap:2px;height:100%}
@@ -250,8 +261,8 @@ nav.tabs button.on{color:var(--accent)}
  body.nonav .app{margin:0 auto;max-width:480px}
  header.top h1{font-size:34px}
  .monthbar{max-width:420px}
- .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
- .cols.c3>div:nth-child(3){grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+ .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+ .cols.c3>div:nth-child(3){grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
  .cols.c3>div:nth-child(3)>*{margin-bottom:0}
  .cols>div>.card:last-child,.cols>div>.list:last-child{margin-bottom:0}
  .kpis{grid-template-columns:repeat(3,1fr);gap:14px}
@@ -280,7 +291,7 @@ nav.tabs button.on{color:var(--accent)}
   .wl{grid-template-columns:repeat(3,1fr)}
   .wl .li{border-right:1px solid var(--line)}.wl .li:nth-child(3n){border-right:0}
   .kpis{grid-template-columns:repeat(6,1fr)}
-  .cols.c3{grid-template-columns:repeat(3,1fr)}
+  .cols.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
  }
  @media (max-width:1199px){.sheet.wide{width:min(900px,95vw)} .sheet.wide .bcols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)} .sheet.wide .bcols .bmain{display:block}}
  .daycols .day{break-inside:avoid;padding-top:1px}
@@ -317,6 +328,7 @@ const I={
  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8.5 10h7M8.5 13h4" stroke-linecap="round"/></svg>',
  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8.5 12h7M8.5 15.5h7M8.5 8.5h3"/></svg>',
  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/></svg>',
 };
 /* ---------- Kategorie-Symbole ---------- */
@@ -422,7 +434,7 @@ ui.month=monthKey(new Date()); // immer mit aktuellem Monat starten
 function emptyDb(){return{app:'finanzen',version:1,updatedAt:new Date().toISOString(),
  settings:{stundenlohn:14,zuschlag:.25,samstagAb:'13:00',startLabel:'',startBar:0,startSpar:0,
   vorlage:{taschengeld:70,claude:22,icloud:1,zero:50,zeroImGiro:false,familiensteuer:0,monatsgeld:50}},
- shifts:[],budget:{},entries:[],sync:{}}}
+ shifts:[],budget:{},entries:[],assets:[],notes:[],sync:{}}}
 function save(){db.updatedAt=new Date().toISOString();
  if(!lsSet(KEY,JSON.stringify(db)))toast('Speichern fehlgeschlagen. Speicher voll oder privates Fenster?');}
 function saveUi(){lsSet(UI,JSON.stringify({tab:ui.tab,dashMode:ui.dashMode}))}
@@ -539,22 +551,22 @@ function overview(k){
 
 /* ---------- UI-Grundgerüst ---------- */
 const $app=document.getElementById('app'),$tabs=document.getElementById('tabs'),$fab=document.getElementById('fab');
-const TABS=[{k:'home',l:'Übersicht',i:I.home},{k:'work',l:'Arbeit',i:I.clock},{k:'budget',l:'Budget',i:I.pie},{k:'entries',l:'Einträge',i:I.list},{k:'dash',l:'Dashboard',i:I.dash}];
+const TABS=[{k:'home',l:'Übersicht',i:I.home},{k:'work',l:'Arbeit',i:I.clock},{k:'budget',l:'Budget',i:I.pie},{k:'entries',l:'Einträge',i:I.list},{k:'dash',l:'Dashboard',i:I.dash},{k:'notes',l:'Notizen',i:I.note}];
 function render(){
  if(!db){renderWelcome();return}
  document.body.classList.remove('nonav');
  $tabs.classList.remove('hidden');
  $tabs.firstElementChild.innerHTML=`<div class="navhead"><span>Finanzen</span><button data-act="gsearch" aria-label="Suchen">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}</button></div>`+TABS.map(t=>`<button class="${ui.tab===t.k?'on':''}" data-tab="${t.k}">${t.i}<span>${t.l}</span></button>`).join('')+`<a href="${claudeLink()}" ${isIOS()?'target="_blank" rel="noopener"':''} aria-label="Claude öffnen">${I.chat}<span>Claude</span></a>`;
- const title={home:'Übersicht',work:'Arbeit',budget:'Budget',entries:'Einträge',dash:'Dashboard'}[ui.tab];
+ const title={home:'Übersicht',work:'Arbeit',budget:'Budget',entries:'Einträge',dash:'Dashboard',notes:'Notizen'}[ui.tab]||'Übersicht';
  const yr=ui.tab==='dash'&&ui.dashMode!=='roll';
  let h=`<header class="top"><h1>${title}</h1><div style="display:flex;gap:2px"><button class="iconbtn gsb" data-act="gsearch" aria-label="Suchen">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>').replace('class="ci"','class="ci" style="width:24px;height:24px"')}</button><button class="iconbtn" data-act="settings" aria-label="Einstellungen">${I.gear}</button></div></header>
  ${syncBar()}
- <div class="monthbar"><button data-act="${yr?'prevY':'prev'}" aria-label="Zurück">${I.left}</button>
+ ${ui.tab==='notes'?'':`<div class="monthbar"><button data-act="${yr?'prevY':'prev'}" aria-label="Zurück">${I.left}</button>
  <button class="lbl" data-act="now" style="width:auto">${yr?'Jahr '+ui.month.slice(0,4):ui.tab==='dash'?'12 Monate bis '+monthName(ui.month):monthName(ui.month)}${(yr?ui.month.slice(0,4)!==String(new Date().getFullYear()):ui.month!==monthKey(new Date()))?'<small>zurück zu heute</small>':''}</button>
- <button data-act="${yr?'nextY':'next'}" aria-label="Weiter">${I.right}</button></div>`;
- h+={home:viewHome,work:viewWork,budget:viewBudget,entries:viewEntries,dash:viewDash}[ui.tab]();
+ <button data-act="${yr?'nextY':'next'}" aria-label="Weiter">${I.right}</button></div>`}`;
+ h+=({home:viewHome,work:viewWork,budget:viewBudget,entries:viewEntries,dash:viewDash,notes:viewNotes}[ui.tab]||viewHome)();
  $app.innerHTML=h;
- const fab={work:'shift',entries:'entry',budget:'budget'}[ui.tab];
+ const fab={work:'shift',entries:'entry',budget:'budget',notes:'choose'}[ui.tab];
  $fab.classList.toggle('hidden',!fab);$fab.dataset.act=fab?'new-'+fab:'';$fab.innerHTML=I.plus;
 }
 function relTime(iso){const d=new Date(iso),n=new Date();const t=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -598,11 +610,12 @@ function viewHome(){
   <div class="big ${o.barStand<0?'neg':''}">${eur(o.barStand)}</div>
   <div class="mini"><span>Rein</span><span>${eur(o.barRein)}</span></div><div class="mini"><span>Raus</span><span>${eur(o.barRaus)}</span></div></div></div>`;
  h+=`<div class="card acct"><div class="name"><span class="dot" style="background:var(--accent)"></span>Sparkonto${o.usePots?'<span class="note" style="margin:0 0 0 auto;font-weight:500">Summe deiner Töpfe</span>':''}</div>
-  <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="big">${eur(o.sparStand)}</div><div class="${o.sparRein<0?'neg':'pos'}" style="font-weight:650;white-space:nowrap">${o.sparRein<0?'− ':'+ '}${eur(Math.abs(o.sparRein))} diesen Monat</div></div></div>`;
+  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 10px"><div class="big">${eur(o.sparStand)}</div><div class="${o.sparRein<0?'neg':'pos'}" style="font-weight:650;white-space:nowrap">${o.sparRein<0?'− ':'+ '}${eur(Math.abs(o.sparRein))} diesen Monat</div></div></div>`;
  const max=Math.max(...o.cats.map(c=>c.v),1);
  h+=`<button class="btn sec" data-act="closing" data-k="${ui.month}" style="margin-bottom:12px">Monatsabschluss ${MONATE[+ui.month.slice(5)-1]} ansehen</button>`;
  h+=`</div><div>`;
  h+=potsCard(ui.month);
+ h+=assetsHomeCard();
  h+=`</div><div>`;
  h+=`<div class="card bars"><h3>Ausgaben ${MONATE[+ui.month.slice(5)-1]}</h3>`;
  if(o.catSum===0)h+=`<div class="note" style="margin:0">Noch keine Ausgaben in diesem Monat.</div>`;
@@ -773,6 +786,119 @@ function entriesBody(){
  return h;
 }
 
+/* ---------- Ansicht: Notizen (Anlagen + freie Notizen) ---------- */
+function assets(){return db.assets=db.assets||[]}
+function notes(){return db.notes=db.notes||[]}
+function assetOf(id){return assets().find(a=>a.id===id)}
+const nfQ=new Intl.NumberFormat('de-DE',{minimumFractionDigits:0,maximumFractionDigits:6});
+const nfK=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:4});
+function qty(v){return nfQ.format(+v||0)}
+function kursFmt(v){return nfK.format(+v||0)+' €'}
+function kursIn(v){return v===''||v==null||!(+v)?'':String(+v).replace('.',',')}
+const ART_DEFAULTS=['ETF','Aktie','Gold','Silber','Krypto','Anleihe','Sonstiges'];
+function assetCalc(a){
+ const buys=(a.buys||[]).filter(b=>+b.menge);
+ const menge=buys.reduce((s,b)=>s+(+b.menge||0),0),inv=buys.reduce((s,b)=>s+(+b.menge||0)*(+b.kurs||0),0);
+ const avg=menge?inv/menge:0,hasKurs=+a.kurs>0,wert=menge*(hasKurs?+a.kurs:avg);
+ return{menge,inv,avg,hasKurs,wert,gew:hasKurs?wert-inv:null,pct:hasKurs&&inv?(wert-inv)/inv*100:null}}
+function assetTotals(){let wert=0,inv=0,gew=0,invK=0,withK=0;
+ assets().forEach(a=>{const c=assetCalc(a);wert+=c.wert;inv+=c.inv;if(c.hasKurs){gew+=c.gew;invK+=c.inv;withK++}});
+ return{wert,inv,gew,invK,withK,n:assets().length,pct:invK?gew/invK*100:null}}
+function gewTxt(g,p){return`<span class="${g<0?'neg':'pos'}">${g<0?'− ':'+ '}${eur(Math.abs(g))}${p!=null?' ('+(p<0?'−':'+')+num(Math.abs(p))+' %)':''}</span>`}
+function assetIcon(a){return CI[a.i]||CI.Aktien}
+function assetRow(a){const c=assetCalc(a);
+ const sub=[a.art,c.menge?qty(c.menge)+' '+(a.unit||'Stück')+' · Ø '+kursFmt(c.avg):'noch kein Kauf eingetragen'].filter(Boolean).join(' · ');
+ return`<button class="li" data-act="edit-asset" data-id="${a.id}"><div class="ic" style="background:${a.c}22;color:${a.c}">${assetIcon(a)}</div><div class="mid"><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>
+ <div class="amt">${eur(c.wert)}<small>${c.hasKurs?gewTxt(c.gew,c.pct):'zum Kaufkurs'}</small></div></button>`}
+function assetsHomeCard(){
+ if(!assets().length)return'';const t=assetTotals();
+ return`<button class="card acct" data-act="goto-notes" style="display:block;width:100%;text-align:left"><div class="name"><span class="dot" style="background:#a87b12"></span>Was ich habe<span class="note" style="margin:0 0 0 auto;font-weight:500">nicht in Gesamt</span></div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0 10px;flex-wrap:wrap"><div class="big">${eur(t.wert)}</div><div style="font-weight:650">${t.withK?gewTxt(t.gew,t.pct):'<span class="note" style="margin:0">zum Kaufkurs</span>'}</div></div>
+ <div class="mini" style="flex-wrap:wrap;gap:0 10px"><span>${t.n} ${t.n===1?'Anlage':'Anlagen'}</span><span>investiert ${eur(t.inv)}</span></div></button>`}
+function viewNotes(){
+ const as=assets(),t=assetTotals();
+ let h=`<div class="cols"><div>`;
+ h+=`<div class="hero" style="background:#7a5a12"><div class="k">Was ich habe</div><div class="v">${eur(t.wert)}</div>
+  <div class="row"><span>Investiert <b>${eur(t.inv)}</b></span>${t.withK?`<span>Gewinn/Verlust <b>${t.gew<0?'− ':'+ '}${eur(Math.abs(t.gew))}${t.pct!=null?' ('+(t.pct<0?'−':'+')+num(Math.abs(t.pct))+' %)':''}</b></span>`:''}</div></div>`;
+ h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 4px 8px"><div class="dayhdr" style="margin:0">Anlagen</div><button class="minibtn" data-act="new-asset">+ Anlage</button></div>`;
+ if(as.length)h+=`<div class="list">${as.map(assetRow).join('')}</div>`+(t.withK<as.length?`<p class="note" style="margin:-4px 4px 14px">Ohne aktuellen Kurs zählt der Kaufkurs. Den Kurs trägst du in der Anlage selbst ein, z. B. aus deiner Bank-App.</p>`:'');
+ else h+=`<div class="card"><div class="note" style="margin:0 0 10px">Trag hier ein, was du besitzt, z. B. ETFs, Aktien, Gold oder Krypto. Mit Stück und Kaufkurs rechnet die App den Wert aus. Alles bleibt offline auf deinem Gerät.</div><button class="btn sec" data-act="new-asset">${I.plus} Erste Anlage anlegen</button></div>`;
+ h+=`</div><div>`;
+ h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 4px 8px"><div class="dayhdr" style="margin:0">Notizen</div><button class="minibtn" data-act="new-note">+ Notiz</button></div>`;
+ if(notes().length)h+=`<div class="etools"><div class="search">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="nq" type="search" placeholder="Notizen durchsuchen" value="${esc(ui.nq||'')}" autocomplete="off"></div></div>`;
+ h+=`<div id="nres">${notesBody()}</div>`;
+ h+=`</div></div>`;
+ return h}
+function noteDate(iso){if(!iso)return'';const d=new Date(iso);return d.toLocaleDateString('de-DE',{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}
+function noteRow(n,hl){hl=hl||esc;const first=(n.text||'').split('\n').map(x=>x.trim()).filter(Boolean).join(' · ');
+ return`<button class="li" data-act="edit-note" data-id="${n.id}" style="align-items:flex-start"><div class="ic" style="background:var(--amber-soft);color:var(--amber)">${I.note.replace('<svg','<svg style="width:20px;height:20px"')}</div><div class="mid"><div class="t">${n.pin?'<span class="pin">★</span> ':''}${hl(n.title||'Ohne Titel')}</div><div class="s npre">${first?hl(first.slice(0,180)):'leer'}</div></div><div class="amt" style="font-weight:500;font-size:13px;color:var(--ink3)">${noteDate(n.updatedAt)}</div></button>`}
+function notesBody(){
+ const q=(ui.nq||'').trim().toLowerCase();
+ let list=[...notes()].sort((a,b)=>(+!!b.pin-+!!a.pin)||(b.updatedAt||'').localeCompare(a.updatedAt||''));
+ if(q)list=list.filter(n=>((n.title||'')+' '+(n.text||'')).toLowerCase().includes(q));
+ if(!notes().length)return`<div class="card"><div class="note" style="margin:0 0 10px">Freie Notizen mit Titel, z. B. Ideen, Kaufpläne oder was du dir merken willst.</div><button class="btn sec" data-act="new-note">${I.plus} Erste Notiz</button></div>`;
+ if(!list.length)return`<div class="empty">Nichts gefunden.</div>`;
+ return`<div class="list">${list.map(n=>noteRow(n)).join('')}</div>`}
+function chooseSheet(){
+ openSheet('Neu',`<button class="btn" data-act="new-asset" style="margin-bottom:10px">${CI.Aktien.replace('class="ci"','class="ci" style="width:20px;height:20px"')} Neue Anlage</button><button class="btn sec" data-act="new-note">${I.note} Neue Notiz</button>`,null);
+}
+function assetForm(id){
+ const isNew=!id,orig=isNew?null:assetOf(id);
+ const a=orig?JSON.parse(JSON.stringify(orig)):{id:uid(),name:'',art:'',unit:'Stück',buys:[{date:today(),menge:'',kurs:''}],kurs:'',kursDate:'',notiz:'',c:CAT_COLORS[(assets().length*7+21)%CAT_COLORS.length],i:'Aktien'};
+ if(!a.buys||!a.buys.length)a.buys=[{date:today(),menge:'',kurs:''}];
+ const arts=[...new Set(ART_DEFAULTS.concat(assets().map(x=>x.art).filter(Boolean)))];
+ const el=openSheet(isNew?'Neue Anlage':'Anlage',`
+  <div><div style="display:flex;justify-content:center;margin:6px 0 14px"><div id="cat-prev" class="ic" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center"></div></div>
+  <div class="grp">${f('a-name','Name',a.name,'text','maxlength="40" placeholder="z. B. MSCI World, Gold, Bitcoin"')}${f('a-art','Art',a.art,'text','list="a-arts" maxlength="24" placeholder="z. B. ETF"')}<datalist id="a-arts">${arts.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>${f('a-unit','Einheit',a.unit||'Stück','text','list="a-units" maxlength="12"')}<datalist id="a-units"><option value="Stück"><option value="g"><option value="oz"><option value="Anteile"></datalist></div>
+  <div class="gt">Käufe</div><div class="grp"><div class="buyhd"><span>Datum</span><span style="text-align:right">Menge</span><span style="text-align:right">Kurs je Einheit</span><span></span></div><div id="a-buys"></div>
+   <button class="fld" data-addbuy style="width:100%;color:var(--accent);font-weight:600;justify-content:flex-start;gap:8px">${svgI('<path d="M12 5v14M5 12h14"/>')}Weiteren Kauf</button></div>
+  <div class="calc" id="a-calc"></div></div>
+  <div><div class="gt">Aktueller Kurs (optional)</div><div class="grp"><div class="fld"><label for="a-kurs">Kurs je Einheit<small id="a-kd">${a.kursDate?'Stand '+new Date(a.kursDate+'T12:00').toLocaleDateString('de-DE'):'leer = es zählt der Kaufkurs'}</small></label><input id="a-kurs" inputmode="decimal" placeholder="0,00" value="${esc(kursIn(a.kurs))}"><span class="unit">€</span></div></div>
+  <div class="gt">Notiz</div><div class="grp"><textarea id="a-notiz" class="notebox sm" placeholder="z. B. Sparplan 25 € am 1., Depot bei …">${esc(a.notiz||'')}</textarea></div>
+  <div class="gt">Farbe</div><div class="grp"><div class="cats">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x}" aria-label="Farbe"></button>`).join('')}</div></div>
+  <div class="gt">Symbol</div><div class="grp"><div class="cats">${ICON_IDS.map(x=>`<button data-icon="${x}" style="width:46px;height:46px;padding:0;justify-content:center;border-radius:12px" aria-label="Symbol">${CI[x]}</button>`).join('')}</div></div>
+  ${isNew?'':`<button class="btn danger" data-act="del-asset" data-id="${a.id}">Anlage löschen</button>`}</div>`,
+ ()=>{const nm=v('a-name').trim();if(!nm){toast('Namen eingeben');return false}
+  readBuys();a.name=nm;a.art=v('a-art').trim();a.unit=v('a-unit').trim()||'Stück';a.notiz=sheetEl.querySelector('#a-notiz').value;
+  a.buys=a.buys.filter(b=>pn(b.menge)).map(b=>({date:b.date||'',menge:pn(b.menge),kurs:pn(b.kurs)}));
+  const k=pn(v('a-kurs'));if(k!==(+(orig&&orig.kurs)||0))a.kursDate=k?today():'';a.kurs=k||'';
+  delete a._iconTouched;
+  if(isNew)assets().push(a);else Object.assign(assetOf(a.id),a);
+  save();toast('Gespeichert');return true},{cols2:true});
+ const box=el.querySelector('#a-buys');
+ const readBuys=()=>{a.buys=[...box.querySelectorAll('.buy')].map(r=>({date:r.querySelector('[data-f=date]').value,menge:r.querySelector('[data-f=menge]').value,kurs:r.querySelector('[data-f=kurs]').value}))};
+ const drawBuys=()=>{box.innerHTML=a.buys.map((b,i)=>`<div class="buy"><input type="date" data-f="date" value="${esc(b.date||'')}" aria-label="Datum"><input data-f="menge" inputmode="decimal" placeholder="0" value="${esc(typeof b.menge==='number'?kursIn(b.menge):b.menge)}" aria-label="Menge"><input data-f="kurs" inputmode="decimal" placeholder="0,00" value="${esc(typeof b.kurs==='number'?kursIn(b.kurs):b.kurs)}" aria-label="Kurs"><button class="x" data-delbuy="${i}" aria-label="Kauf entfernen">×</button></div>`).join('')};
+ const calc=()=>{const tmp={buys:[...box.querySelectorAll('.buy')].map(r=>({menge:pn(r.querySelector('[data-f=menge]').value),kurs:pn(r.querySelector('[data-f=kurs]').value)})),kurs:pn(v('a-kurs'))};const c=assetCalc(tmp),u=v('a-unit').trim()||'Stück';
+  el.querySelector('#a-calc').innerHTML=`<div class="r"><span>Menge gesamt</span><b>${qty(c.menge)} ${esc(u)}</b></div><div class="r"><span>Investiert</span><b>${eur(c.inv)}</b></div><div class="r"><span>Ø Kaufkurs</span><b>${kursFmt(c.avg)}</b></div><div class="r"><span>Wert jetzt</span><b>${eur(c.wert)}</b></div>${c.hasKurs?`<div class="r"><span>Gewinn/Verlust</span><b>${gewTxt(c.gew,c.pct)}</b></div>`:''}`};
+ const paint=()=>{const pv=el.querySelector('#cat-prev');pv.style.background=a.c+'22';pv.style.color=a.c;pv.innerHTML=(CI[a.i]||CI.Aktien).replace('class="ci"','class="ci" style="width:32px;height:32px"');
+  el.querySelectorAll('[data-color]').forEach(b=>b.style.boxShadow=b.dataset.color===a.c?'0 0 0 3px var(--card),0 0 0 5px '+a.c:'none');
+  el.querySelectorAll('[data-icon]').forEach(b=>{const on=b.dataset.icon===a.i;b.style.background=on?a.c:'var(--card2)';b.style.color=on?'#fff':'var(--ink2)'})};
+ el.addEventListener('click',ev=>{const cb=ev.target.closest('[data-color]'),ib=ev.target.closest('[data-icon]');if(cb){a.c=cb.dataset.color;paint()}if(ib){a.i=ib.dataset.icon;paint()}
+  if(ev.target.closest('[data-addbuy]')){readBuys();a.buys.push({date:today(),menge:'',kurs:''});drawBuys();calc();box.querySelector('.buy:last-child [data-f=menge]').focus()}
+  const db_=ev.target.closest('[data-delbuy]');if(db_){readBuys();a.buys.splice(+db_.dataset.delbuy,1);if(!a.buys.length)a.buys.push({date:today(),menge:'',kurs:''});drawBuys();calc()}});
+ el.addEventListener('input',calc);
+ el.querySelector('#a-art').addEventListener('change',()=>{if(!isNew||a._iconTouched)return;const m={gold:'Muenzen',silber:'Muenzen',krypto:'Blitz',etf:'Aktien',aktie:'Aktien',anleihe:'Bank'}[v('a-art').trim().toLowerCase()];if(m){a.i=m;paint()}});
+ el.addEventListener('click',ev=>{if(ev.target.closest('[data-icon]'))a._iconTouched=true},true);
+ drawBuys();calc();paint();
+ if(isNew)setTimeout(()=>el.querySelector('#a-name')?.focus(),300);
+}
+function noteForm(id){
+ const isNew=!id,orig=isNew?null:notes().find(n=>n.id===id);
+ const n=orig?{...orig}:{id:uid(),title:'',text:'',pin:false};
+ const el=openSheet(isNew?'Neue Notiz':'Notiz',`
+  <div class="grp"><input id="n-title" class="ntitle" placeholder="Titel" maxlength="80" value="${esc(n.title)}"><textarea id="n-text" class="notebox" placeholder="Schreib hier, was du willst …">${esc(n.text)}</textarea></div>
+  <div class="grp"><div class="fld"><label for="n-pin">Oben anheften</label><label class="toggle"><input type="checkbox" id="n-pin" ${n.pin?'checked':''}><span></span></label></div></div>
+  ${orig&&orig.updatedAt?`<p class="note" style="margin:-6px 4px 12px">Zuletzt geändert: ${fmtStamp(orig.updatedAt)}</p>`:''}
+  ${isNew?'':`<button class="btn danger" data-act="del-note" data-id="${n.id}">Notiz löschen</button>`}`,
+ ()=>{const t=v('n-title').trim(),x=sheetEl.querySelector('#n-text').value,p=sheetEl.querySelector('#n-pin').checked;
+  if(!t&&!x.trim()){if(isNew)return true;toast('Notiz ist leer. Zum Entfernen „Notiz löschen“');return false}
+  const changed=!orig||orig.title!==t||orig.text!==x||!!orig.pin!==p;
+  Object.assign(n,{title:t,text:x,pin:p});if(changed)n.updatedAt=new Date().toISOString();
+  if(isNew)notes().push(n);else if(changed)Object.assign(notes().find(y=>y.id===n.id),n);
+  if(changed){save();toast('Gespeichert')}return true},{autosave:true,cancel:'Fertig'});
+ if(isNew)setTimeout(()=>el.querySelector('#n-title')?.focus(),300);
+}
+
 /* ---------- Sheets (Formulare) ---------- */
 let sheetEl=null,scrimEl=null,sheetSave=null;
 function openSheet(title,body,onSave,opts={}){
@@ -781,7 +907,8 @@ function openSheet(title,body,onSave,opts={}){
  sheetEl=document.createElement('div');sheetEl.className='sheet'+(opts.wide?' wide':'')+(opts.cols2?' cols2':'');
  sheetEl.innerHTML=`<div class="sh"><button data-act="sheet-cancel">${opts.cancel||'Abbrechen'}</button><h2>${title}</h2><button class="save ${onSave?'':'hidden'}" data-act="sheet-save">Sichern</button></div><div class="sb">${body}</div>`;
  document.body.append(scrimEl,sheetEl);sheetSave=onSave;
- scrimEl.addEventListener('click',()=>closeSheet());
+ if(opts.autosave)sheetEl.dataset.autosave='1';
+ scrimEl.addEventListener('click',()=>{if(sheetEl&&sheetEl.dataset.autosave&&sheetSave){if(sheetSave()!==false){closeSheet();render()}return}closeSheet()});
  requestAnimationFrame(()=>{scrimEl.classList.add('show');sheetEl.classList.add('show')});
  return sheetEl;
 }
@@ -1110,9 +1237,12 @@ function globalSearch(q){
  const sh=db.shifts.filter(x=>has(x.notiz,x.start,x.end,dd(x.date),new Date(x.date+'T12:00').toLocaleDateString('de-DE',{weekday:'long'}))).sort((a,b)=>b.date.localeCompare(a.date));
  const bu=Object.keys(db.budget).filter(k=>{const b=db.budget[k];return has(monthName(k),b.gehaltAus,b.barNotiz,b.sonstigesNotiz,defaultGehaltAus(k))}).sort().reverse();
  const po=pots().filter(p=>has(p.name));const ca=allCats().filter(c=>has(c.k));
- const total=ent.length+sh.length+bu.length+po.length+ca.length;
+ const an=assets().filter(a=>has(a.name,a.art,a.notiz));const no=notes().filter(n=>has(n.title,n.text));
+ const total=ent.length+sh.length+bu.length+po.length+ca.length+an.length+no.length;
  if(!total)return'<div class="empty">Nichts gefunden.</div>';
  let h='';
+ if(an.length)h+=`<div class="gt">Anlagen</div><div class="list">${an.map(a=>assetRow(a).replace('<div class="t">'+esc(a.name),'<div class="t">'+hl(a.name))).join('')}</div>`;
+ if(no.length)h+=`<div class="gt">Notizen</div><div class="list">${no.map(n=>noteRow(n,hl)).join('')}</div>`;
  if(po.length)h+=`<div class="gt">Töpfe</div><div class="list">${po.map(p=>`<button class="li" data-act="edit-pot" data-id="${p.id}"><div class="ic" style="background:${p.c}22;color:${p.c}">${CI[p.i]||CI.Sparschwein}</div><div class="mid"><div class="t">${hl(p.name)}</div><div class="s">jetzt ${eur(potBalance(p.id,monthKey(new Date())))}</div></div></button>`).join('')}</div>`;
  if(ca.length)h+=`<div class="gt">Kategorien</div><div class="list">${ca.map(c=>{const n=db.entries.filter(e=>e.kategorie===c.k);return`<button class="li" data-act="gs-cat" data-name="${esc(c.k)}"><div class="ic" style="background:${c.c}22;color:${c.c}">${catIcon(c.k)}</div><div class="mid"><div class="t">${hl(c.k)}</div><div class="s">${n.length} Einträge · ${eur(n.filter(e=>e.richtung==='Raus').reduce((a,e)=>a+(+e.betrag||0),0))}</div></div></button>`}).join('')}</div>`;
  if(ent.length)h+=`<div class="gt">Einträge (${ent.length} · Raus ${eur(ent.filter(e=>e.richtung==='Raus'&&!isTransfer(e)).reduce((a,e)=>a+(+e.betrag||0),0))})</div><div class="list">${ent.slice(0,60).map(e=>entryRow(e).replace('<div class="t">'+(esc(e.was)||''),'<div class="t">'+hl(e.was||'')).replace('<div class="s">','<div class="s">'+dd(e.date)+' · ')).join('')}</div>${ent.length>60?'<p class="note">… und '+(ent.length-60)+' weitere</p>':''}`;
@@ -1120,8 +1250,8 @@ function globalSearch(q){
  if(bu.length)h+=`<div class="gt">Budgets</div><div class="list">${bu.map(k=>{const b=db.budget[k];return`<button class="li" data-act="gs-budget" data-k="${k}"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">${I.pie.replace('<svg','<svg style="width:20px;height:20px"')}</div><div class="mid"><div class="t">${hl(monthName(k))}</div><div class="s">${hl(b.gehaltAus||defaultGehaltAus(k))}</div></div><div class="amt">${eur(+b.gehalt||0)}</div></button>`}).join('')}</div>`;
  return h}
 function searchSheet(){
- const el=openSheet('Suchen',`<div class="etools" style="margin:0 0 6px"><div class="search">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="gq" type="search" placeholder="Netto, Weinbar, Sparen, November …" autocomplete="off" value="${esc(ui.gq||'')}"></div></div><div class="gres" id="gres">${globalSearch(ui.gq||'')||'<p class="note" style="margin:8px 4px">Durchsucht Einträge, Schichten, Budgets, Töpfe und Kategorien über alle Monate.</p>'}</div>`,null,{cancel:'Schließen'});
- el.querySelector('#gq').addEventListener('input',e=>{ui.gq=e.target.value;el.querySelector('#gres').innerHTML=globalSearch(ui.gq)||'<p class="note" style="margin:8px 4px">Durchsucht Einträge, Schichten, Budgets, Töpfe und Kategorien über alle Monate.</p>'});
+ const el=openSheet('Suchen',`<div class="etools" style="margin:0 0 6px"><div class="search">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="gq" type="search" placeholder="Netto, Weinbar, Sparen, November …" autocomplete="off" value="${esc(ui.gq||'')}"></div></div><div class="gres" id="gres">${globalSearch(ui.gq||'')||'<p class="note" style="margin:8px 4px">Durchsucht Einträge, Schichten, Budgets, Töpfe, Kategorien, Anlagen und Notizen über alle Monate.</p>'}</div>`,null,{cancel:'Schließen'});
+ el.querySelector('#gq').addEventListener('input',e=>{ui.gq=e.target.value;el.querySelector('#gres').innerHTML=globalSearch(ui.gq)||'<p class="note" style="margin:8px 4px">Durchsucht Einträge, Schichten, Budgets, Töpfe, Kategorien, Anlagen und Notizen über alle Monate.</p>'});
  setTimeout(()=>el.querySelector('#gq').focus(),250);
 }
 function potsSheet(){
@@ -1231,7 +1361,7 @@ document.getElementById('fileIn').addEventListener('change',async ev=>{
 });
 
 /* ---------- Ereignisse ---------- */
-document.addEventListener('input',ev=>{if(ev.target.id==='q'){ui.q=ev.target.value;const r=document.getElementById('entres');if(r)r.innerHTML=entriesBody()}});
+document.addEventListener('input',ev=>{if(ev.target.id==='nq'){ui.nq=ev.target.value;const r=document.getElementById('nres');if(r)r.innerHTML=notesBody();return}if(ev.target.id==='q'){ui.q=ev.target.value;const r=document.getElementById('entres');if(r)r.innerHTML=entriesBody()}});
 document.addEventListener('focusout',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('money')&&t.value.trim()!==''){t.value=fmtMoney(pn(t.value));t.dispatchEvent(new Event('input',{bubbles:true}))}});
 let toastT;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200)}
 document.addEventListener('click',async ev=>{
@@ -1274,6 +1404,14 @@ document.addEventListener('click',async ev=>{
    if(i<0||j<0||j>=arr.length)break;[arr[i],arr[j]]=[arr[j],arr[i]];save();render();const sb=sheetEl&&sheetEl.querySelector('.sb'),top=sb?sb.scrollTop:0;
    (t.dataset.kind==='pot'?potsSheet:catsSheet)();requestAnimationFrame(()=>{if(sheetEl){sheetEl.classList.add('show');scrimEl.classList.add('show');sheetEl.querySelector('.sb').scrollTop=top}});break}
   case'new-pot':potEditSheet();break;
+  case'new-choose':chooseSheet();break;
+  case'new-asset':assetForm();break;
+  case'edit-asset':assetForm(t.dataset.id);break;
+  case'new-note':noteForm();break;
+  case'edit-note':noteForm(t.dataset.id);break;
+  case'goto-notes':ui.tab='notes';saveUi();render();window.scrollTo(0,0);break;
+  case'del-asset':{const id=t.dataset.id,x=assetOf(id);if(x&&await ask('Anlage löschen?',`„${esc(x.name)}“ mit allen Käufen und der Notiz wird gelöscht.`,'Löschen',true)){db.assets=assets().filter(y=>y.id!==id);save();render();toast('Gelöscht')}break}
+  case'del-note':{const id=t.dataset.id,x=notes().find(y=>y.id===id);if(x&&await ask('Notiz löschen?',`„${esc(x.title||'Ohne Titel')}“ wird gelöscht. Das kann nicht rückgängig gemacht werden.`,'Löschen',true)){db.notes=notes().filter(y=>y.id!==id);save();render();toast('Gelöscht')}break}
   case'edit-pot':potEditSheet(t.dataset.id);break;
   case'del-pot':{const id=t.dataset.id,p=potOf(id);if(await ask('Topf löschen?',`„${esc(p.name)}“ wird gelöscht. Umbuchungen und Budget-Beträge dazu bleiben gespeichert, zählen aber zu keinem Topf mehr.`,'Löschen',true)){db.settings.pots=pots().filter(x=>x.id!==id);save();render();toast('Gelöscht')}break}
   case'edit-cat':catEditSheet(t.dataset.name);break;
@@ -1284,7 +1422,7 @@ document.addEventListener('click',async ev=>{
   case'edit-entry':entryForm(db.entries.find(s=>s.id===t.dataset.id));break;
   case'edit-budget':budgetForm();break;
   case'create-budget-old':{const vo=db.settings.vorlage;const n={gehaltAus:'',barNotiz:'',sonstigesNotiz:'',zeroImGiro:!!vo.zeroImGiro};BUDGET_FIELDS.forEach(x=>n[x]=+vo[x]||0);db.budget[ui.month]=n;save();render();budgetForm();break}
-  case'sheet-cancel':closeSheet();break;
+  case'sheet-cancel':if(sheetEl&&sheetEl.dataset.autosave&&sheetSave){if(sheetSave()!==false){closeSheet();render()}break}closeSheet();break;
   case'sheet-save':if(sheetSave&&sheetSave()!==false){closeSheet();render()}break;
   case'del-shift':{const id=sheetEl.dataset.id;if(await ask('Schicht löschen?','Das kann nicht rückgängig gemacht werden.','Löschen',true)){db.shifts=db.shifts.filter(s=>s.id!==id);save();render();toast('Gelöscht')}break}
   case'del-entry':{const id=sheetEl.dataset.id;if(await ask('Eintrag löschen?','Das kann nicht rückgängig gemacht werden.','Löschen',true)){db.entries=db.entries.filter(s=>s.id!==id);save();render();toast('Gelöscht')}break}
@@ -1294,7 +1432,7 @@ document.addEventListener('click',async ev=>{
   case'import':pickImport();break;
   case'fresh':db=emptyDb();db.sync={};save();render();break;
   case'undo-import':{if(await ask('Wiederherstellen?','Der Stand von direkt vor dem letzten Import wird zurückgeholt. Der aktuelle Stand wird ersetzt.','Wiederherstellen',false)){try{db=JSON.parse(lsGet(BACKUP));lsDel(BACKUP);save();render();toast('Wiederhergestellt')}catch(e){toast('Kein Stand gefunden')}}break}
-  case'wipe':{if(await ask('Alles löschen?','Alle Schichten, Budgets und Einträge auf diesem Gerät werden gelöscht. Exportiere vorher, wenn du sie behalten willst.','Alles löschen',true)){lsDel(KEY);lsDel(BACKUP);db=null;render()}break}
+  case'wipe':{if(await ask('Alles löschen?','Alle Schichten, Budgets, Einträge, Anlagen und Notizen auf diesem Gerät werden gelöscht. Exportiere vorher, wenn du sie behalten willst.','Alles löschen',true)){lsDel(KEY);lsDel(BACKUP);db=null;render()}break}
  }
 });
 render();
