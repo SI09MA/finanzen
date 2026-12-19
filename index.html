@@ -240,6 +240,9 @@ nav.tabs button.on{color:var(--accent)}
 .buy input[type=date]{text-align:left;-webkit-appearance:none;appearance:none}
 .buy .x{width:30px;height:30px;border-radius:15px;display:grid;place-items:center;color:var(--red);background:var(--red-soft);font-weight:700}
 .buyhd{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;padding:10px 10px 0 14px;font-size:12px;color:var(--ink3)}
+.nsearch{flex:1;min-width:0;max-width:260px;margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--card);border-radius:8px;padding:0 8px;box-shadow:var(--shadow);color:var(--ink3)}
+.nsearch .ci{width:15px;height:15px;flex:none}
+.nsearch input{flex:1;min-width:0;border:0;background:transparent;outline:none;padding:5px 0;font-size:14px}
 .npre{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pin{color:var(--amber);font-size:13px}
 @media (max-width:420px){nav.tabs button,nav.tabs a{font-size:10px;letter-spacing:-.01em}nav.tabs button svg,nav.tabs a svg{width:24px;height:24px}}
@@ -830,15 +833,14 @@ function assetsHomeCard(){
  <div class="mini" style="flex-wrap:wrap;gap:0 10px"><span>${t.n} ${t.n===1?'Anlage':'Anlagen'}</span><span>investiert ${eur(t.inv)}</span></div></button>`}
 function viewNotes(){
  const as=assets(),t=assetTotals();
- let h=`<div class="cols"><div>`;
- h+=`<div class="hero"><div class="k">Was ich habe</div><div class="v">${eur(t.wert)}</div>
+  let h=`<div class="hero"><div class="k">Was ich habe</div><div class="v">${eur(t.wert)}</div>
   <div class="row"><span>Investiert <b>${eur(t.inv)}</b></span>${t.withK?`<span>Gewinn/Verlust <b>${t.gew<0?'− ':'+ '}${eur(Math.abs(t.gew))}${t.pct!=null?' ('+(t.pct<0?'−':'+')+num(Math.abs(t.pct))+' %)':''}</b></span>`:''}</div></div>`;
+ h+=`<div class="cols"><div>`;
  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 4px 8px"><div class="dayhdr" style="margin:0">Anlagen</div><button class="minibtn" data-act="new-asset">+ Anlage</button></div>`;
  if(as.length)h+=`<div class="list">${as.map(assetRow).join('')}</div>`+(t.withK<as.length?`<p class="note" style="margin:-4px 4px 14px">Ohne „Wert jetzt“ zählt der investierte Betrag. Den Wert trägst du in der Anlage selbst ein, z. B. aus deiner Bank-App.</p>`:'');
  else h+=`<div class="card"><div class="note" style="margin:0 0 10px">Trag hier ein, was du besitzt, z. B. ETFs, Aktien, Gold oder Krypto. Du trägst ein, wie viel du investiert hast und was es jetzt wert ist. Alles bleibt offline auf deinem Gerät.</div><button class="btn sec" data-act="new-asset">${I.plus} Erste Anlage anlegen</button></div>`;
  h+=`</div><div>`;
- h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 4px 8px"><div class="dayhdr" style="margin:0">Notizen</div><button class="minibtn" data-act="new-note">+ Notiz</button></div>`;
- if(notes().length)h+=`<div class="etools"><div class="search">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="nq" type="search" placeholder="Notizen durchsuchen" value="${esc(ui.nq||'')}" autocomplete="off"></div></div>`;
+ h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 4px 8px"><div class="dayhdr" style="margin:0">Notizen</div>${notes().length?`<div class="nsearch">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="nq" type="search" placeholder="Suchen" value="${esc(ui.nq||'')}" autocomplete="off"></div>`:'<span style="flex:1"></span>'}<button class="minibtn" data-act="new-note">+ Notiz</button></div>`;
  h+=`<div id="nres">${notesBody()}</div>`;
  h+=`</div></div>`;
  return h}
