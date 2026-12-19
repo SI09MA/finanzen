@@ -243,6 +243,10 @@ nav.tabs button.on{color:var(--accent)}
 .nsearch{flex:1;min-width:0;max-width:260px;margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--card);border-radius:8px;padding:0 8px;box-shadow:var(--shadow);color:var(--ink3)}
 .nsearch .ci{width:15px;height:15px;flex:none}
 .nsearch input{flex:1;min-width:0;border:0;background:transparent;outline:none;padding:5px 0;font-size:14px}
+.ccrow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.ccrow .cclbl{flex:1;color:var(--ink2);font-size:15px}
+.ccrow input[type=color]{width:46px;height:34px;border:1px solid var(--line);padding:2px;background:var(--card2);border-radius:9px;cursor:pointer}
+.ccrow .cchex{width:100px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font:15px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card2);color:var(--ink);outline:none}
 .npre{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pin{color:var(--amber);font-size:13px}
 @media (max-width:420px){nav.tabs button,nav.tabs a{font-size:10px;letter-spacing:-.01em}nav.tabs button svg,nav.tabs a svg{width:24px;height:24px}}
@@ -431,7 +435,18 @@ const THEMES={
  blau:{l:'Blau',a:'#2361ad',s:'#e2ebf7',da:'#73a9ef',ds:'#1b2a3e',dh:'#1d3a60'},
  petrol:{l:'Petrol',a:'#16707a',s:'#dff0f1',da:'#5cc1c9',ds:'#173335',dh:'#1a4a4f'},
  lila:{l:'Lila',a:'#6a4fb3',s:'#ece7f7',da:'#a98ff0',ds:'#2a2340',dh:'#3b2d63'}};
-function applyTheme(){const t=THEMES[(db&&db.settings&&db.settings.theme)||'gruen']||THEMES.gruen;
+function normHex(x){x=String(x||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(x))x=x.split('').map(c=>c+c).join('');return /^[0-9a-f]{6}$/i.test(x)?'#'+x.toLowerCase():null}
+function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v*(1-t)+y[i]*t).toString(16).padStart(2,'0')).join('')}
+function themeOf(k){k=k||(db&&db.settings&&db.settings.theme)||'gruen';
+ if(k==='eigen'){const a=normHex(db&&db.settings&&db.settings.themeColor)||'#1f6f54';return{l:'Eigene',a,s:mixHex(a,'#ffffff',.87),da:mixHex(a,'#ffffff',.35),ds:mixHex(a,'#131614',.8),dh:mixHex(a,'#000000',.45)}}
+ return THEMES[k]||THEMES.gruen}
+function customColorRow(cur,id){cur=normHex(cur)||'#1f6f54';return`<div class="ccrow"><span class="cclbl">Eigene Farbe</span><input type="color" id="${id}-n" value="${cur}" aria-label="Farbe wählen"><input id="${id}-h" class="cchex" value="${cur}" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Farbcode"></div>`}
+function wireColor(el,id,set){const n=el.querySelector('#'+id+'-n'),h=el.querySelector('#'+id+'-h');if(!n||!h)return;
+ n.addEventListener('input',()=>{h.value=n.value;set(n.value)});
+ h.addEventListener('input',()=>{const x=normHex(h.value);if(x){n.value=x;set(x)}});
+ h.addEventListener('blur',()=>{h.value=n.value});
+ el.addEventListener('click',ev=>{const b=ev.target.closest('[data-color]');if(b){n.value=b.dataset.color;h.value=b.dataset.color}})}
+function applyTheme(){const t=themeOf();
  let el=document.getElementById('themecss');if(!el){el=document.createElement('style');el.id='themecss';document.head.append(el)}
  el.textContent=`:root{--accent:${t.a};--accent-soft:${t.s}}.fab{box-shadow:0 6px 20px ${t.a}59}@media (prefers-color-scheme: dark){:root{--accent:${t.da};--accent-soft:${t.ds}}.hero{background:${t.dh}}}`;
 }
@@ -804,8 +819,8 @@ function entriesBody(){
 function assets(){const as=db.assets=db.assets||[];
  as.forEach(a=>{if(a.invest==null){// alte Form (Käufe + Kurs) umrechnen
   const buys=(a.buys||[]).filter(b=>+b.menge),menge=buys.reduce((s,b)=>s+(+b.menge||0),0),inv=buys.reduce((s,b)=>s+(+b.menge||0)*(+b.kurs||0),0);
-  a.invest=Math.round(inv*100)/100;a.wert=+a.kurs>0?Math.round(menge*a.kurs*100)/100:'';a.wertDate=a.kursDate||'';
-  delete a.buys;delete a.kurs;delete a.kursDate;delete a.unit}});
+  a.invest=Math.round(inv*100)/100;if(menge)a.menge=menge;a.wert=+a.kurs>0?Math.round(menge*a.kurs*100)/100:'';a.wertDate=a.kursDate||'';
+  delete a.buys;delete a.kurs;delete a.kursDate}});
  return as}
 function notes(){return db.notes=db.notes||[]}
 function assetOf(id){return assets().find(a=>a.id===id)}
@@ -823,7 +838,7 @@ function assetTotals(){let wert=0,inv=0,gew=0,invK=0,withK=0;
 function gewTxt(g,p){return`<span class="${g<0?'neg':'pos'}">${g<0?'− ':'+ '}${eur(Math.abs(g))}${p!=null?' ('+(p<0?'−':'+')+num(Math.abs(p))+' %)':''}</span>`}
 function assetIcon(a){return CI[a.i]||CI.Aktien}
 function assetRow(a){const c=assetCalc(a);
- const sub=[a.art,'investiert '+eur(c.inv),c.hasKurs&&a.wertDate?'Wert vom '+new Date(a.wertDate+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):''].filter(Boolean).join(' · ');
+ const sub=[a.art,+a.menge?qty(a.menge)+' '+(a.unit||'Stück'):'','investiert '+eur(c.inv),c.hasKurs&&a.wertDate?'Wert vom '+new Date(a.wertDate+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):''].filter(Boolean).join(' · ');
  return`<button class="li" data-act="edit-asset" data-id="${a.id}"><div class="ic" style="background:${a.c}22;color:${a.c}">${assetIcon(a)}</div><div class="mid"><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>
  <div class="amt">${eur(c.wert)}<small>${c.hasKurs?gewTxt(c.gew,c.pct):'Wert fehlt'}</small></div></button>`}
 function assetsHomeCard(){
@@ -859,19 +874,20 @@ function chooseSheet(){
 }
 function assetForm(id){
  const isNew=!id,orig=isNew?null:assetOf(id);
- const a=orig?JSON.parse(JSON.stringify(orig)):{id:uid(),name:'',art:'',invest:'',wert:'',wertDate:'',notiz:'',c:CAT_COLORS[(assets().length*7+21)%CAT_COLORS.length],i:'Aktien'};
+ const a=orig?JSON.parse(JSON.stringify(orig)):{id:uid(),name:'',art:'',menge:'',unit:'Stück',invest:'',wert:'',wertDate:'',notiz:'',c:CAT_COLORS[(assets().length*7+21)%CAT_COLORS.length],i:'Aktien'};
  const arts=[...new Set(ART_DEFAULTS.concat(assets().map(x=>x.art).filter(Boolean)))];
  const el=openSheet(isNew?'Neue Anlage':'Anlage',`
   <div><div style="display:flex;justify-content:center;margin:6px 0 14px"><div id="cat-prev" class="ic" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center"></div></div>
-  <div class="grp">${f('a-name','Name',a.name,'text','maxlength="40" placeholder="z. B. MSCI World, Gold, Bitcoin"')}${f('a-art','Art',a.art,'text','list="a-arts" maxlength="24" placeholder="z. B. ETF"')}<datalist id="a-arts">${arts.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+  <div class="grp">${f('a-name','Name',a.name,'text','maxlength="40" placeholder="z. B. MSCI World, Gold, Bitcoin"')}${f('a-art','Art',a.art,'text','list="a-arts" maxlength="24" placeholder="z. B. ETF"')}<datalist id="a-arts">${arts.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <div class="fld"><label for="a-menge">Menge<small>optional</small></label><input id="a-menge" inputmode="decimal" placeholder="0" value="${esc(+a.menge?String(+a.menge).replace('.',','):'')}"><input id="a-unit" list="a-units" maxlength="12" value="${esc(a.unit||'Stück')}" style="flex:none;width:72px;text-align:left;color:var(--ink2)" aria-label="Einheit"></div><datalist id="a-units"><option value="Stück"><option value="g"><option value="kg"><option value="oz"></datalist></div>
   <div class="grp">${fm('a-inv','Investiert',a.invest)}<div class="fld"><label for="a-wert">Wert jetzt<small>${a.wertDate?'Stand '+new Date(a.wertDate+'T12:00').toLocaleDateString('de-DE'):'leer = es zählt „Investiert“'}</small></label><input id="a-wert" class="money" inputmode="decimal" placeholder="0,00" value="${esc(fmtMoney(+a.wert||0))}"><span class="unit">€</span></div></div>
   <div class="calc" id="a-calc"></div></div>
   <div><div class="gt">Notiz</div><div class="grp"><textarea id="a-notiz" class="notebox sm" placeholder="z. B. Sparplan 25 € am 1., Depot bei …">${esc(a.notiz||'')}</textarea></div>
-  <div class="gt">Farbe</div><div class="grp"><div class="cats">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x}" aria-label="Farbe"></button>`).join('')}</div></div>
+  <div class="gt">Farbe</div><div class="grp"><div class="cats">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x}" aria-label="Farbe"></button>`).join('')}</div>${customColorRow(a.c,'cc')}</div>
   <div class="gt">Symbol</div><div class="grp"><div class="cats">${ICON_IDS.map(x=>`<button data-icon="${x}" style="width:46px;height:46px;padding:0;justify-content:center;border-radius:12px" aria-label="Symbol">${CI[x]}</button>`).join('')}</div></div>
   ${isNew?'':`<button class="btn danger" data-act="del-asset" data-id="${a.id}">Anlage löschen</button>`}</div>`,
  ()=>{const nm=v('a-name').trim();if(!nm){toast('Namen eingeben');return false}
-  a.name=nm;a.art=v('a-art').trim();a.notiz=sheetEl.querySelector('#a-notiz').value;a.invest=pn(v('a-inv'));
+  a.name=nm;a.art=v('a-art').trim();a.menge=pn(v('a-menge'))||'';a.unit=v('a-unit').trim()||'Stück';a.notiz=sheetEl.querySelector('#a-notiz').value;a.invest=pn(v('a-inv'));
   const w=pn(v('a-wert'));if(w!==(+(orig&&orig.wert)||0))a.wertDate=w?today():'';a.wert=w||'';
   delete a._iconTouched;
   if(isNew)assets().push(a);else Object.assign(assetOf(a.id),a);
@@ -882,6 +898,7 @@ function assetForm(id){
   el.querySelectorAll('[data-color]').forEach(b=>b.style.boxShadow=b.dataset.color===a.c?'0 0 0 3px var(--card),0 0 0 5px '+a.c:'none');
   el.querySelectorAll('[data-icon]').forEach(b=>{const on=b.dataset.icon===a.i;b.style.background=on?a.c:'var(--card2)';b.style.color=on?'#fff':'var(--ink2)'})};
  el.addEventListener('click',ev=>{const cb=ev.target.closest('[data-color]'),ib=ev.target.closest('[data-icon]');if(cb){a.c=cb.dataset.color;paint()}if(ib){a.i=ib.dataset.icon;a._iconTouched=true;paint()}});
+ wireColor(el,'cc',x=>{a.c=x;paint()});
  el.addEventListener('input',calc);
  el.querySelector('#a-art').addEventListener('change',()=>{if(!isNew||a._iconTouched)return;const m={gold:'Muenzen',silber:'Muenzen',krypto:'Blitz',etf:'Aktien',aktie:'Aktien',anleihe:'Bank'}[v('a-art').trim().toLowerCase()];if(m){a.i=m;paint()}});
  calc();paint();
@@ -1055,7 +1072,7 @@ function budgetForm(){
 
 function settingsSheet(){
  const st=db.settings,vo=st.vorlage,sy=db.sync||{};
- openSheet('Einstellungen',`
+ const sel=openSheet('Einstellungen',`
   <div class="gt">Abgleich zwischen Geräten</div>
   <div class="card syncbox" style="box-shadow:none">
    <div class="r"><span>Letzte Änderung hier</span><span>${fmtStamp(db.updatedAt)}</span></div>
@@ -1066,7 +1083,7 @@ function settingsSheet(){
    <p class="note" style="margin:10px 0 0">${isIOS()?'Exportieren öffnet das Teilen-Menü. Dort „In Dateien sichern“ wählen und in iCloud Drive speichern, z. B. im Ordner Finanzen. Gleichen Namen behalten und ersetzen.':'Exportieren lädt „Finanzen-Daten.json“ herunter. Danach die Datei in iCloud Drive (z. B. Ordner Finanzen) verschieben, damit iPhone und iPad sie finden.'}</p>
   </div>
   <button class="btn sec" data-act="workflow" style="margin:6px 0 4px">Mein Ablauf</button>
-  <div class="gt">Farbe der App</div><div class="grp"><div class="cats" id="themes">${Object.entries(THEMES).map(([k,t])=>`<button data-act="set-theme" data-theme="${k}" class="${(st.theme||'gruen')===k?'on':''}" style="${(st.theme||'gruen')===k?'background:'+t.a+';color:#fff':''}"><span style="width:16px;height:16px;border-radius:8px;background:${t.a};box-shadow:0 0 0 2px #fff8"></span>${t.l}</button>`).join('')}</div></div>
+  <div class="gt">Farbe der App</div><div class="grp"><div class="cats" id="themes">${Object.keys(THEMES).concat('eigen').map(k=>{const t=themeOf(k);return`<button data-act="set-theme" data-theme="${k}" class="${(st.theme||'gruen')===k?'on':''}" style="${(st.theme||'gruen')===k?'background:'+t.a+';color:#fff':''}"><span style="width:16px;height:16px;border-radius:8px;background:${t.a};box-shadow:0 0 0 2px #fff8"></span>${t.l}</button>`}).join('')}</div>${customColorRow(st.themeColor||themeOf().a,'tc')}<p class="note" style="margin:0;padding:0 14px 10px">Sehr helle Farben sind mit weißer Schrift schlecht lesbar.</p></div>
   <div class="gt">Lohn</div><div class="grp">${fm('st-lohn','Stundenlohn',st.stundenlohn)}
    <div class="fld"><label for="st-zu">Zuschlag</label><input id="st-zu" inputmode="decimal" value="${num(st.zuschlag*100)}"><span class="unit">%</span></div>
    <div class="fld"><label for="st-sa">Zuschlag samstags ab<small>Sonntags immer ganzer Tag</small></label><input id="st-sa" type="time" value="${st.samstagAb||'13:00'}"></div></div>
@@ -1078,7 +1095,9 @@ function settingsSheet(){
   <p class="note" style="text-align:center;margin-top:14px">Deine Daten liegen nur in diesem Browser auf diesem Gerät.</p>`,
  ()=>{st.stundenlohn=pn(v('st-lohn'));st.zuschlag=pn(v('st-zu'))/100;st.startLabel=v('st-label').trim();st.samstagAb=v('st-sa')||'13:00';st.startBar=pn(v('st-bar'));st.startSpar=pn(v('st-spar'));
   ['taschengeld','monatsgeld','familiensteuer','claude','icloud','zero'].forEach(x=>vo[x]=pn(v('vo-'+x)));save();toast('Gespeichert');return true},{cancel:'Schließen'});
+ wireColor(sel,'tc',x=>{st.theme='eigen';st.themeColor=x;save();applyTheme();updThemeChips()});
 }
+function updThemeChips(){const box=sheetEl&&sheetEl.querySelector('#themes');if(!box)return;box.querySelectorAll('[data-theme]').forEach(b=>{const t=themeOf(b.dataset.theme),on=b.dataset.theme===(db.settings.theme||'gruen');b.classList.toggle('on',on);b.style.background=on?t.a:'';b.style.color=on?'#fff':'';const d=b.querySelector('span');if(d)d.style.background=t.a})}
 
 
 function potSelOpts(sel){return `<option value="">kein Topf</option>`+pots().map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('')}
@@ -1277,7 +1296,7 @@ function potEditSheet(id){
   <div class="grp"><div class="fld"><label for="pot-hasgoal">Ich habe ein Ziel<small>Dann gibt es einen Fortschrittsbalken</small></label><label class="toggle"><input type="checkbox" id="pot-hasgoal" ${c.hasGoal?'checked':''}><span></span></label></div>
    <div id="pot-goalf" class="${c.hasGoal?'':'hidden'}">${fm('pot-goal','Zielbetrag',c.goal)}<div class="fld"><label for="pot-goaldate">Bis wann<small>optional</small></label><input id="pot-goaldate" type="month" value="${esc(c.goalDate||'')}"></div></div></div>
   <p class="note" style="margin:-8px 4px 14px">Startbetrag = was vor deinen Einträgen in der App schon drin war. Am einfachsten: heutiger Stand aus der Bank-App${isNew?'':' minus das, was die App seitdem schon gebucht hat ('+eur(potFlows(c.id,'0000-00','9999-12'))+')'}.</p>
-  <div class="gt">Farbe</div><div class="grp"><div class="cats">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x}" aria-label="Farbe"></button>`).join('')}</div></div>
+  <div class="gt">Farbe</div><div class="grp"><div class="cats">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x}" aria-label="Farbe"></button>`).join('')}</div>${customColorRow(c.c,'cc')}</div>
   <div class="gt">Symbol</div><div class="grp"><div class="cats">${ICON_IDS.map(x=>`<button data-icon="${x}" style="width:46px;height:46px;padding:0;justify-content:center;border-radius:12px" aria-label="Symbol">${CI[x]}</button>`).join('')}</div></div>
   ${isNew?'':`<button class="btn danger" data-act="del-pot" data-id="${c.id}">Topf löschen</button>`}`,
  ()=>{const nm=v('pot-name').trim();if(!nm){toast('Namen eingeben');return false}
@@ -1290,6 +1309,7 @@ function potEditSheet(id){
   el.querySelectorAll('[data-color]').forEach(b=>b.style.boxShadow=b.dataset.color===c.c?'0 0 0 3px var(--card),0 0 0 5px '+c.c:'none');
   el.querySelectorAll('[data-icon]').forEach(b=>{const on=b.dataset.icon===c.i;b.style.background=on?c.c:'var(--card2)';b.style.color=on?'#fff':'var(--ink2)'})};
  el.addEventListener('click',ev=>{const cb=ev.target.closest('[data-color]'),ib=ev.target.closest('[data-icon]');if(cb){c.c=cb.dataset.color;paint()}if(ib){c.i=ib.dataset.icon;paint()}});
+ wireColor(el,'cc',x=>{c.c=x;paint()});
  el.querySelector('#pot-hasgoal').addEventListener('change',e=>el.querySelector('#pot-goalf').classList.toggle('hidden',!e.target.checked));
  paint();
 }
@@ -1304,7 +1324,7 @@ function catEditSheet(name){
  const el=openSheet(isNew?'Neue Kategorie':'Kategorie bearbeiten',`
   <div style="display:flex;justify-content:center;margin:6px 0 14px"><div id="cat-prev" class="ic" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center"></div></div>
   <div class="grp">${f('cat-name','Name',c.k,'text','maxlength="24" placeholder="z. B. Geschenke"')}</div>
-  <div class="gt">Farbe</div><div class="grp"><div class="cats" id="cat-colors">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x};box-shadow:${x===c.c?'0 0 0 3px var(--card),0 0 0 5px '+x:'none'}" aria-label="Farbe"></button>`).join('')}</div></div>
+  <div class="gt">Farbe</div><div class="grp"><div class="cats" id="cat-colors">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x};box-shadow:${x===c.c?'0 0 0 3px var(--card),0 0 0 5px '+x:'none'}" aria-label="Farbe"></button>`).join('')}</div>${customColorRow(c.c,'cc')}</div>
   <div class="gt">Symbol</div><div class="grp"><div class="cats" id="cat-icons">${ICON_IDS.map(x=>`<button data-icon="${x}" style="width:46px;height:46px;padding:0;justify-content:center;border-radius:12px" aria-label="Symbol">${CI[x]}</button>`).join('')}</div></div>
   ${isNew?'':`<button class="btn danger" data-act="del-cat" data-name="${esc(c.k)}">Kategorie löschen</button>`}`,
  ()=>{const nm=v('cat-name').trim();if(!nm){toast('Namen eingeben');return false}
@@ -1317,6 +1337,7 @@ function catEditSheet(name){
   el.querySelectorAll('[data-color]').forEach(b=>b.style.boxShadow=b.dataset.color===c.c?'0 0 0 3px var(--card),0 0 0 5px '+c.c:'none');
   el.querySelectorAll('[data-icon]').forEach(b=>{const on=b.dataset.icon===c.i;b.style.background=on?c.c:'var(--card2)';b.style.color=on?'#fff':'var(--ink2)'})};
  el.addEventListener('click',ev=>{const cb=ev.target.closest('[data-color]'),ib=ev.target.closest('[data-icon]');if(cb){c.c=cb.dataset.color;paint()}if(ib){c.i=ib.dataset.icon;paint()}});
+ wireColor(el,'cc',x=>{c.c=x;paint()});
  paint();
 }
 /* ---------- Bestätigungsdialog ---------- */
@@ -1411,7 +1432,7 @@ document.addEventListener('click',async ev=>{
    (t.dataset.kind==='pot'?potsSheet:catsSheet)();requestAnimationFrame(()=>{if(sheetEl){sheetEl.classList.add('show');scrimEl.classList.add('show');sheetEl.querySelector('.sb').scrollTop=top}});break}
   case'new-pot':potEditSheet();break;
   case'new-choose':chooseSheet();break;
-  case'set-theme':{db.settings.theme=t.dataset.theme;save();render();const box=sheetEl&&sheetEl.querySelector('#themes');if(box)box.querySelectorAll('[data-theme]').forEach(b=>{const on=b.dataset.theme===db.settings.theme;b.classList.toggle('on',on);b.style.background=on?THEMES[b.dataset.theme].a:'';b.style.color=on?'#fff':''});toast('Farbe: '+THEMES[db.settings.theme].l);break}
+  case'set-theme':{db.settings.theme=t.dataset.theme;if(t.dataset.theme==='eigen'&&!db.settings.themeColor)db.settings.themeColor=(sheetEl&&sheetEl.querySelector('#tc-n')?.value)||'#1f6f54';save();render();updThemeChips();toast('Farbe: '+themeOf().l);break}
   case'new-asset':assetForm();break;
   case'edit-asset':assetForm(t.dataset.id);break;
   case'new-note':noteForm();break;
