@@ -459,6 +459,7 @@ try{db=JSON.parse(lsGet(KEY)||'null')}catch(e){db=null}
 let ui={tab:'home',month:null};
 try{Object.assign(ui,JSON.parse(lsGet(UI)||'{}'))}catch(e){}
 ui.month=monthKey(new Date()); // immer mit aktuellem Monat starten
+try{const qt=new URLSearchParams(location.search).get('tab');if(['home','work','budget','entries','dash','notes'].includes(qt)){ui.tab=qt;lsSet(UI,JSON.stringify({tab:ui.tab,dashMode:ui.dashMode}));history.replaceState(null,'',location.pathname)}}catch(e){} // Link wie ?tab=work öffnet direkt einen Reiter
 function emptyDb(){return{app:'finanzen',version:1,updatedAt:new Date().toISOString(),
  settings:{stundenlohn:14,zuschlag:.25,samstagAb:'13:00',startLabel:'',startBar:0,startSpar:0,
   vorlage:{taschengeld:70,claude:22,icloud:1,zero:50,zeroImGiro:false,familiensteuer:0,monatsgeld:50}},
