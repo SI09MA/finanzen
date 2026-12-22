@@ -818,7 +818,7 @@ function entriesBody(){
    <div class="stat"><div class="k">Monatsanfang</div><div class="v">${eur(start)}</div></div>
    <div class="stat"><div class="k">+ Rein</div><div class="v pos">${eur(gRein)}</div></div>
    <div class="stat"><div class="k">− Raus</div><div class="v">${eur(gRaus)}</div></div></div>
-  <div class="note" style="margin:8px 0 0">Monatsanfang = Monatsgeld + Sonstiges + Taschengeld − Claude, iCloud${bud.zeroImGiro?', Zero':''}. Bar diesen Monat: rein ${eur(es.barRein+es.aus+es.bIn)}, raus ${eur(es.barRaus+es.ein+es.bOut)}.</div></div>`;
+  </div>`;
  if(undated.length)h+=`<div class="dayhdr" id="undated" style="color:var(--amber)">Ohne Datum (zählen nirgends mit)</div><div class="list">${undated.map(entryRow).join('')}</div>`;
  if(!mon.length)return h+`<div class="empty">${I.list}<div>Keine Einträge in diesem Monat.<br>Tippe auf + für eine Ausgabe.</div></div>`;
  const groups={};mon.forEach(e=>(groups[e.date]=groups[e.date]||[]).push(e));
