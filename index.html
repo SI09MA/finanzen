@@ -247,6 +247,11 @@ nav.tabs button.on{color:var(--accent)}
 .ccrow .cclbl{flex:1;color:var(--ink2);font-size:15px}
 .ccrow input[type=color]{width:46px;height:34px;border:1px solid var(--line);padding:2px;background:var(--card2);border-radius:9px;cursor:pointer}
 .ccrow .cchex{width:100px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font:15px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card2);color:var(--ink);outline:none}
+.fld .dtext{text-align:right}
+.fld .dtext.bad{color:var(--red)}
+.dpick{position:relative;width:34px;height:34px;flex:none;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft);border-radius:9px;cursor:pointer}
+.dpick .ci{width:18px;height:18px}
+.fld .dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;border:0;cursor:pointer;min-width:0;-webkit-appearance:none;appearance:none}
 .npre{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pin{color:var(--amber);font-size:13px}
 @media (max-width:420px){nav.tabs button,nav.tabs a{font-size:10px;letter-spacing:-.01em}nav.tabs button svg,nav.tabs a svg{width:24px;height:24px}}
@@ -831,7 +836,7 @@ function qty(v){return nfQ.format(+v||0)}
 function kursFmt(v){return nfK.format(+v||0)+' €'}
 function kursIn(v){return v===''||v==null||!(+v)?'':String(+v).replace('.',',')}
 const ART_DEFAULTS=['ETF','Aktie','Gold','Silber','Krypto','Anleihe','Sonstiges'];
-function assetCalc(a){const inv=+a.invest||0,hasKurs=+a.wert>0,wert=hasKurs?+a.wert:inv;
+function assetCalc(a){const kost=+a.kosten||0,inv=(+a.invest||0)+kost,hasKurs=+a.wert>0,wert=hasKurs?+a.wert:inv;
  return{inv,hasKurs,wert,gew:hasKurs?wert-inv:null,pct:hasKurs&&inv?(wert-inv)/inv*100:null}}
 function assetTotals(){let wert=0,inv=0,gew=0,invK=0,withK=0;
  assets().forEach(a=>{const c=assetCalc(a);wert+=c.wert;inv+=c.inv;if(c.hasKurs){gew+=c.gew;invK+=c.inv;withK++}});
@@ -839,7 +844,7 @@ function assetTotals(){let wert=0,inv=0,gew=0,invK=0,withK=0;
 function gewTxt(g,p){return`<span class="${g<0?'neg':'pos'}">${g<0?'− ':'+ '}${eur(Math.abs(g))}${p!=null?' ('+(p<0?'−':'+')+num(Math.abs(p))+' %)':''}</span>`}
 function assetIcon(a){return CI[a.i]||CI.Aktien}
 function assetRow(a){const c=assetCalc(a);
- const sub=[a.art,+a.menge?qty(a.menge)+' '+(a.unit||'Stück'):'','investiert '+eur(c.inv),c.hasKurs&&a.wertDate?'Wert vom '+new Date(a.wertDate+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):''].filter(Boolean).join(' · ');
+ const sub=[a.art,+a.menge?qty(a.menge)+' '+(a.unit||'Stück'):'','eingesetzt '+eur(c.inv),c.hasKurs&&a.wertDate?'Wert vom '+new Date(a.wertDate+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):''].filter(Boolean).join(' · ');
  return`<button class="li" data-act="edit-asset" data-id="${a.id}"><div class="ic" style="background:${a.c}22;color:${a.c}">${assetIcon(a)}</div><div class="mid"><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>
  <div class="amt">${eur(c.wert)}<small>${c.hasKurs?gewTxt(c.gew,c.pct):'Wert fehlt'}</small></div></button>`}
 function assetsHomeCard(){
@@ -850,7 +855,7 @@ function assetsHomeCard(){
 function viewNotes(){
  const as=assets(),t=assetTotals();
   let h=`<div class="hero"><div class="k">Was ich habe</div><div class="v">${eur(t.wert)}</div>
-  <div class="row"><span>Investiert <b>${eur(t.inv)}</b></span>${t.withK?`<span>Gewinn/Verlust <b>${t.gew<0?'− ':'+ '}${eur(Math.abs(t.gew))}${t.pct!=null?' ('+(t.pct<0?'−':'+')+num(Math.abs(t.pct))+' %)':''}</b></span>`:''}</div></div>`;
+  <div class="row"><span>Eingesetzt <b>${eur(t.inv)}</b></span>${t.withK?`<span>Gewinn/Verlust <b>${t.gew<0?'− ':'+ '}${eur(Math.abs(t.gew))}${t.pct!=null?' ('+(t.pct<0?'−':'+')+num(Math.abs(t.pct))+' %)':''}</b></span>`:''}</div></div>`;
  h+=`<div class="cols"><div>`;
  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 4px 8px"><div class="dayhdr" style="margin:0">Anlagen</div><button class="minibtn" data-act="new-asset">+ Anlage</button></div>`;
  if(as.length)h+=`<div class="list">${as.map(assetRow).join('')}</div>`+(t.withK<as.length?`<p class="note" style="margin:-4px 4px 14px">Ohne „Wert jetzt“ zählt der investierte Betrag. Den Wert trägst du in der Anlage selbst ein, z. B. aus deiner Bank-App.</p>`:'');
@@ -875,31 +880,35 @@ function chooseSheet(){
 }
 function assetForm(id){
  const isNew=!id,orig=isNew?null:assetOf(id);
- const a=orig?JSON.parse(JSON.stringify(orig)):{id:uid(),name:'',art:'',menge:'',unit:'Stück',invest:'',wert:'',wertDate:'',notiz:'',c:CAT_COLORS[(assets().length*7+21)%CAT_COLORS.length],i:'Aktien'};
+ const a=orig?JSON.parse(JSON.stringify(orig)):{id:uid(),name:'',art:'',menge:'',unit:'Stück',invest:'',kaufDate:today(),kosten:'',wert:'',wertDate:today(),notiz:'',c:CAT_COLORS[(assets().length*7+21)%CAT_COLORS.length],i:'Aktien'};
  const arts=[...new Set(ART_DEFAULTS.concat(assets().map(x=>x.art).filter(Boolean)))];
  const el=openSheet(isNew?'Neue Anlage':'Anlage',`
   <div><div style="display:flex;justify-content:center;margin:6px 0 14px"><div id="cat-prev" class="ic" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center"></div></div>
   <div class="grp">${f('a-name','Name',a.name,'text','maxlength="40" placeholder="z. B. MSCI World, Gold, Bitcoin"')}${f('a-art','Art',a.art,'text','list="a-arts" maxlength="24" placeholder="z. B. ETF"')}<datalist id="a-arts">${arts.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
    <div class="fld"><label for="a-menge">Menge<small>optional</small></label><input id="a-menge" inputmode="decimal" placeholder="0" value="${esc(+a.menge?String(+a.menge).replace('.',','):'')}"><input id="a-unit" list="a-units" maxlength="12" value="${esc(a.unit||'Stück')}" style="flex:none;width:72px;text-align:left;color:var(--ink2)" aria-label="Einheit"></div><datalist id="a-units"><option value="Stück"><option value="g"><option value="kg"><option value="oz"></datalist></div>
-  <div class="grp">${fm('a-inv','Investiert',a.invest)}<div class="fld"><label for="a-wert">Wert jetzt<small>${a.wertDate?'Stand '+new Date(a.wertDate+'T12:00').toLocaleDateString('de-DE'):'leer = es zählt „Investiert“'}</small></label><input id="a-wert" class="money" inputmode="decimal" placeholder="0,00" value="${esc(fmtMoney(+a.wert||0))}"><span class="unit">€</span></div></div>
+  <div class="gt">Kauf</div><div class="grp">${fd('a-kauf','Kaufdatum',a.kaufDate||'')}${fm('a-inv','Investiert',a.invest)}${fm('a-kost','Kaufkosten<small>Gebühren, Nebenkosten</small>',a.kosten)}</div>
+  <div class="gt">Wert jetzt</div><div class="grp">${fm('a-wert','Wert<small>leer = es zählt der Einsatz</small>',a.wert)}${fd('a-wdate','Stand vom',a.wertDate||'')}</div>
   <div class="calc" id="a-calc"></div></div>
   <div><div class="gt">Notiz</div><div class="grp"><textarea id="a-notiz" class="notebox sm" placeholder="z. B. Sparplan 25 € am 1., Depot bei …">${esc(a.notiz||'')}</textarea></div>
   <div class="gt">Farbe</div><div class="grp"><div class="cats">${CAT_COLORS.map(x=>`<button data-color="${x}" style="width:34px;height:34px;padding:0;border-radius:17px;background:${x}" aria-label="Farbe"></button>`).join('')}</div>${customColorRow(a.c,'cc')}</div>
   <div class="gt">Symbol</div><div class="grp"><div class="cats">${ICON_IDS.map(x=>`<button data-icon="${x}" style="width:46px;height:46px;padding:0;justify-content:center;border-radius:12px" aria-label="Symbol">${CI[x]}</button>`).join('')}</div></div>
   ${isNew?'':`<button class="btn danger" data-act="del-asset" data-id="${a.id}">Anlage löschen</button>`}</div>`,
  ()=>{const nm=v('a-name').trim();if(!nm){toast('Namen eingeben');return false}
-  a.name=nm;a.art=v('a-art').trim();a.menge=pn(v('a-menge'))||'';a.unit=v('a-unit').trim()||'Stück';a.notiz=sheetEl.querySelector('#a-notiz').value;a.invest=pn(v('a-inv'));
-  const w=pn(v('a-wert'));if(w!==(+(orig&&orig.wert)||0))a.wertDate=w?today():'';a.wert=w||'';
+  a.name=nm;a.art=v('a-art').trim();a.menge=pn(v('a-menge'))||'';a.unit=v('a-unit').trim()||'Stück';a.notiz=sheetEl.querySelector('#a-notiz').value;a.invest=pn(v('a-inv'));a.kosten=pn(v('a-kost'))||'';
+  const bad=['a-kauf','a-wdate'].find(id=>parseDe(sheetEl.querySelector('#'+id).value)===null);if(bad){toast('Datum so eingeben: 21.12. oder 21.12.2026');return false}
+  a.kaufDate=v('a-kauf');const w=pn(v('a-wert'));a.wert=w||'';a.wertDate=w?(v('a-wdate')||today()):'';
   delete a._iconTouched;
   if(isNew)assets().push(a);else Object.assign(assetOf(a.id),a);
   save();toast('Gespeichert');return true},{cols2:true});
- const calc=()=>{const c=assetCalc({invest:pn(v('a-inv')),wert:pn(v('a-wert'))});
-  el.querySelector('#a-calc').innerHTML=`<div class="r"><span>Investiert</span><b>${eur(c.inv)}</b></div><div class="r"><span>Wert jetzt</span><b>${eur(c.wert)}</b></div>${c.hasKurs?`<div class="r"><span>Gewinn/Verlust</span><b>${gewTxt(c.gew,c.pct)}</b></div>`:''}`};
+ const calc=()=>{const c=assetCalc({invest:pn(v('a-inv')),kosten:pn(v('a-kost')),wert:pn(v('a-wert'))});
+  el.querySelector('#a-calc').innerHTML=`<div class="r"><span>Eingesetzt (inkl. Kosten)</span><b>${eur(c.inv)}</b></div><div class="r"><span>Wert jetzt</span><b>${eur(c.wert)}</b></div>${c.hasKurs?`<div class="r"><span>Gewinn/Verlust</span><b>${gewTxt(c.gew,c.pct)}</b></div>`:''}`};
  const paint=()=>{const pv=el.querySelector('#cat-prev');pv.style.background=a.c+'22';pv.style.color=a.c;pv.innerHTML=(CI[a.i]||CI.Aktien).replace('class="ci"','class="ci" style="width:32px;height:32px"');
   el.querySelectorAll('[data-color]').forEach(b=>b.style.boxShadow=b.dataset.color===a.c?'0 0 0 3px var(--card),0 0 0 5px '+a.c:'none');
   el.querySelectorAll('[data-icon]').forEach(b=>{const on=b.dataset.icon===a.i;b.style.background=on?a.c:'var(--card2)';b.style.color=on?'#fff':'var(--ink2)'})};
  el.addEventListener('click',ev=>{const cb=ev.target.closest('[data-color]'),ib=ev.target.closest('[data-icon]');if(cb){a.c=cb.dataset.color;paint()}if(ib){a.i=ib.dataset.icon;a._iconTouched=true;paint()}});
  wireColor(el,'cc',x=>{a.c=x;paint()});
+ let wdTouched=false;el.querySelector('#a-wdate').addEventListener('input',()=>{wdTouched=true});
+ el.querySelector('#a-wert').addEventListener('input',ev=>{if(!wdTouched&&pn(ev.target.value)!==(+a.wert||0)){const d=el.querySelector('#a-wdate');d.value=isoToDe(today());d.classList.remove('bad')}});
  el.addEventListener('input',calc);
  el.querySelector('#a-art').addEventListener('change',()=>{if(!isNew||a._iconTouched)return;const m={gold:'Muenzen',silber:'Muenzen',krypto:'Blitz',etf:'Aktien',aktie:'Aktien',anleihe:'Bank'}[v('a-art').trim().toLowerCase()];if(m){a.i=m;paint()}});
  calc();paint();
@@ -942,13 +951,24 @@ function closeSheet(now){
 }
 const f=(id,label,val,type='text',extra='')=>`<div class="fld"><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${esc(val)}" ${extra}></div>`;
 const fm=(id,label,val,extra='')=>`<div class="fld"><label for="${id}">${label}</label><input id="${id}" class="money" inputmode="decimal" value="${esc(fmtMoney(+val||0))}" placeholder="0,00" ${extra}><span class="unit">€</span></div>`;
-const v=id=>sheetEl.querySelector('#'+id).value;
+function isoToDe(iso){if(!iso||!/^\d{4}-\d{2}-\d{2}$/.test(iso))return'';const[y,m,d]=iso.split('-');return d+'.'+m+'.'+y}
+function parseDe(t){t=String(t||'').trim().replace(/\.$/,'');if(!t)return'';let d,m,y,x;
+ if((x=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))){y=+x[1];m=+x[2];d=+x[3]}
+ else if((x=t.match(/^(\d{1,2})[.\/,\- ](\d{1,2})(?:[.\/,\- ](\d{2}|\d{4}))?$/))){d=+x[1];m=+x[2];y=x[3]?+x[3]:null}
+ else if((x=t.match(/^(\d{2})(\d{2})(\d{2}|\d{4})?$/))){d=+x[1];m=+x[2];y=x[3]?+x[3]:null}
+ else return null;
+ if(y==null)y=new Date().getFullYear();else if(y<100)y+=2000;
+ const dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return null;
+ return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+const CAL_ICON=svgI('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>');
+const fd=(id,label,iso,extra='')=>`<div class="fld"><label for="${id}">${label}</label><input id="${id}" class="dtext" inputmode="text" autocomplete="off" placeholder="TT.MM.JJJJ" value="${esc(isoToDe(iso))}" ${extra}><span class="dpick">${CAL_ICON}<input type="date" data-dfor="${id}" value="${esc(iso||'')}" tabindex="-1" aria-label="Datum im Kalender wählen"></span></div>`;
+const v=id=>{const el=sheetEl.querySelector('#'+id);return el.classList.contains('dtext')?(parseDe(el.value)||''):el.value};
 
 function shiftForm(s){
  const isNew=!s;s=s||{date:ui.month===monthKey(new Date())?today():ui.month+'-01',start:'09:00',end:'13:00',pause:0,zuschlagH:0};
  const el=openSheet(isNew?'Neue Schicht':'Schicht',`
   <div class="gt">Schnellwahl</div><div class="grp"><div class="cats" id="s-presets"></div></div>
-  <div class="grp">${f('s-date','Datum',s.date,'date')}${f('s-start','Beginn',s.start,'time')}${f('s-end','Ende',s.end,'time')}
+  <div class="grp">${fd('s-date','Datum',s.date)}${f('s-start','Beginn',s.start,'time')}${f('s-end','Ende',s.end,'time')}
   <div class="fld"><label for="s-pause">Pause</label><input id="s-pause" inputmode="numeric" value="${s.pause||''}" placeholder="0"><span class="unit">Min</span></div>
   <div class="fld"><label for="s-zu">Zuschlagsstunden<small id="s-zuhint">Sa ab ${db.settings.samstagAb||'13:00'} und So ganz: automatisch</small></label><input id="s-zu" inputmode="decimal" value="${s.zuschlagH?String(s.zuschlagH).replace('.',','):''}" placeholder="0"><span class="unit">h</span></div>
   ${f('s-notiz','Notiz',s.notiz||'','text','placeholder="z. B. Weinbar-Event, Lieferungen"')}</div>
@@ -996,14 +1016,14 @@ function entryForm(e){
   if(body.querySelector('#e-newcat'))newCatDraft=body.querySelector('#e-newcat').value;
   if(body.querySelector('#e-rec'))keepRec=body.querySelector('#e-rec').checked;
   if(body.querySelector('#e-von')){e.von=body.querySelector('#e-von').value;e.nach=body.querySelector('#e-nach').value}
-  const keep={amt:body.querySelector('#e-amt')?.value??fmtMoney(+e.betrag||0),was:body.querySelector('#e-was')?.value??e.was,notiz:body.querySelector('#e-notiz')?.value??e.notiz,date:body.querySelector('#e-date')?.value??e.date};
+  const keep={amt:body.querySelector('#e-amt')?.value??fmtMoney(+e.betrag||0),was:body.querySelector('#e-was')?.value??e.was,notiz:body.querySelector('#e-notiz')?.value??e.notiz,date:body.querySelector('#e-date')?(parseDe(body.querySelector('#e-date').value)||''):e.date};
   const tr=isTransfer(e);
   body.innerHTML=`<div class="grp">
    <div class="seg" data-seg="typ">${[['Raus','Ausgabe'],['Rein','Einnahme'],['Um','Umbuchen']].map(([k,l])=>`<button data-val="${k}" class="${e.richtung===k?'on':''}">${l}</button>`).join('')}</div>
    <div class="bigamt"><input id="e-amt" class="money" inputmode="decimal" placeholder="0,00" value="${esc(keep.amt)}"><span style="font-size:28px;font-weight:700;color:var(--ink3)">€</span></div>
    ${tr?`<div class="fld"><label for="e-von">Von</label><select id="e-von">${refOpts(e.von||'giro')}</select></div><div class="fld"><label for="e-nach">Nach</label><select id="e-nach">${refOpts(e.nach||(pots()[0]?'pot:'+pots()[0].id:'bar'))}</select></div>${pots().length?'':'<p class="note" style="margin:0 14px 12px">Eigene Töpfe legst du in der Übersicht oder im Zahnrad unter „Töpfe“ an.</p>'}`
    :`<div class="seg" data-seg="konto">${['EC','Bar'].map(k=>`<button data-val="${k}" class="${e.konto===k?'on':''}">${k==='EC'?'Karte / Giro':'Bar'}</button>`).join('')}</div>`}</div>
-   <div class="grp">${f('e-was','Was',keep.was,'text','placeholder="z. B. Netto"')}${f('e-date','Datum',keep.date||'','date')}${f('e-notiz','Notiz',keep.notiz,'text','placeholder="optional"')}</div>
+   <div class="grp">${f('e-was','Was',keep.was,'text','placeholder="z. B. Netto"')}${fd('e-date','Datum',keep.date||'')}${f('e-notiz','Notiz',keep.notiz,'text','placeholder="optional"')}</div>
    ${tr?'':`<div class="grp"><div class="cats">${allCats().map(c=>`<button data-cat="${esc(c.k)}" class="${e.kategorie===c.k?'on':''}"><span style="display:flex;color:${e.kategorie===c.k?'inherit':c.c}">${catIcon(c.k)}</span>${esc(c.k)}</button>`).join('')}
     ${addingCat?`<div class="newcat"><input id="e-newcat" placeholder="Name der Kategorie" maxlength="24"><button data-newcat-ok>Hinzufügen</button></div>`:`<button data-newcat>${svgI('<path d="M12 5v14M5 12h14"/>')}Neue Kategorie</button>`}</div></div>`}
    ${isNew&&!tr?`<div class="grp"><div class="fld"><label for="e-rec" style="flex:1;min-width:0">Jeden Monat wiederholen<small>Landet unter „Wiederkehrend“ und lässt sich jeden Monat mit einem Tipp eintragen</small></label><label class="toggle"><input type="checkbox" id="e-rec" ${keepRec?'checked':''}><span></span></label></div></div>`:''}
@@ -1390,6 +1410,10 @@ document.getElementById('fileIn').addEventListener('change',async ev=>{
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener('input',ev=>{if(ev.target.id==='nq'){ui.nq=ev.target.value;const r=document.getElementById('nres');if(r)r.innerHTML=notesBody();return}if(ev.target.id==='q'){ui.q=ev.target.value;const r=document.getElementById('entres');if(r)r.innerHTML=entriesBody()}});
+document.addEventListener('change',ev=>{const p=ev.target.closest&&ev.target.closest('[data-dfor]');if(!p)return;const t=document.getElementById(p.dataset.dfor);if(!t)return;t.value=isoToDe(p.value);t.classList.remove('bad');t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))});
+document.addEventListener('click',ev=>{const p=ev.target.closest&&ev.target.closest('.dpick');if(!p)return;const i=p.querySelector('input');const t=document.getElementById(i.dataset.dfor);const iso=t&&parseDe(t.value);if(iso)i.value=iso;try{i.showPicker()}catch(e){}},true);
+document.addEventListener('input',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('dtext')){const iso=parseDe(t.value);const p=t.parentElement.querySelector('[data-dfor]');if(iso&&p)p.value=iso;if(iso||!t.value.trim())t.classList.remove('bad')}});
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('dtext')){const iso=parseDe(t.value);if(iso)t.value=isoToDe(iso);t.classList.toggle('bad',iso===null);if(iso===null)toast('Datum so eingeben: 21.12. oder 21.12.2026')}});
 document.addEventListener('focusout',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('money')&&t.value.trim()!==''){t.value=fmtMoney(pn(t.value));t.dispatchEvent(new Event('input',{bubbles:true}))}});
 let toastT;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200)}
 document.addEventListener('click',async ev=>{
