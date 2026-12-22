@@ -66,10 +66,11 @@ header.top h1{font-size:30px;font-weight:750;letter-spacing:-.02em;margin:0}
 .warn{display:flex;gap:10px;align-items:flex-start;background:var(--amber-soft);color:var(--amber);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;width:100%;text-align:left}
 .warn svg{width:20px;height:20px;flex:none;margin-top:1px}
 .warn b{color:var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--card2);border-radius:12px;padding:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--card2);border-radius:12px;padding:10px;min-width:0}
 .stat .k{font-size:12px;color:var(--ink3)}
-.stat .v{font-size:19px;font-weight:700;margin-top:2px}
+.stat .v{font-size:19px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden}
+.stat .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px}
 .li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .li:last-child{border-bottom:0}
@@ -583,6 +584,10 @@ function overview(k){
   raus:mon.filter(e=>e.richtung==='Raus'&&!isTransfer(e)).reduce((a,e)=>a+(+e.betrag||0),0)};
 }
 
+/* Zahlen in den Kästchen verkleinern, nur wenn sie nicht passen */
+function fitStats(){document.querySelectorAll('.stat .v').forEach(el=>{el.style.fontSize='';let fs=19;while(el.scrollWidth>el.clientWidth+1&&fs>11){fs-=0.5;el.style.fontSize=fs+'px'}})}
+new MutationObserver(()=>{cancelAnimationFrame(fitStats._r);fitStats._r=requestAnimationFrame(fitStats)}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('resize',()=>requestAnimationFrame(fitStats));
 /* ---------- UI-Grundgerüst ---------- */
 const $app=document.getElementById('app'),$tabs=document.getElementById('tabs'),$fab=document.getElementById('fab');
 const TABS=[{k:'home',l:'Übersicht',i:I.home},{k:'work',l:'Arbeit',i:I.clock},{k:'budget',l:'Budget',i:I.pie},{k:'entries',l:'Einträge',i:I.list},{k:'dash',l:'Dashboard',i:I.dash},{k:'notes',l:'Notizen',i:I.note}];
