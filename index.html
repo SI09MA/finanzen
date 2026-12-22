@@ -344,6 +344,22 @@ nav.tabs button.on{color:var(--accent)}
  .sheet.wide .bcols .bchk .gt{margin-top:4px}
 }
 </style>
+<script>
+/* Erscheinungsbild: automatisch, hell oder dunkel. Gilt nur fuer dieses Geraet, wird nicht mit gesichert */
+const MODUS_KEY='finanzen-modus';
+function modus(){try{const m=localStorage.getItem(MODUS_KEY);return m==='hell'||m==='dunkel'?m:'auto'}catch(e){return'auto'}}
+function applyModus(){
+ const m=modus(),D='(prefers-color-scheme: dark)',want=m==='dunkel'?D+', (min-width: 1px)':m==='hell'?D+' and (max-width: 1px)':D;
+ for(const s of document.styleSheets){let R;try{R=s.cssRules}catch(e){continue}for(const r of R)if(r.media&&/prefers-color-scheme:\s*dark/.test(r.media.mediaText)&&r.media.mediaText!==want)r.media.mediaText=want}
+ document.documentElement.style.colorScheme=m==='dunkel'?'dark':m==='hell'?'light':'light dark';
+ const L=[...document.querySelectorAll('meta[name=theme-color][media]')];L.forEach(e=>e.dataset.c=e.dataset.c||e.content);
+ const dk=L.find(e=>/dark/.test(e.media)),hl=L.find(e=>/light/.test(e.media));if(dk&&hl)L.forEach(e=>e.content=(m==='dunkel'?dk:m==='hell'?hl:e).dataset.c);
+}
+function modusHtml(c){return[['auto','Automatisch'],['hell','Hell'],['dunkel','Dunkel']].map(([k,l])=>`<button type="button" class="${c||''} ${modus()===k?'on':''}" data-modus="${k}" aria-pressed="${modus()===k}">${l}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-modus]');if(!b)return;try{localStorage.setItem(MODUS_KEY,b.dataset.modus)}catch(x){}applyModus();
+ document.querySelectorAll('[data-modus]').forEach(x=>{const on=x.dataset.modus===modus();x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
+applyModus();
+</script>
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -483,7 +499,7 @@ function wireColor(el,id,set){const n=el.querySelector('#'+id+'-n'),h=el.querySe
  el.addEventListener('click',ev=>{const b=ev.target.closest('[data-color]');if(b){n.value=b.dataset.color;h.value=b.dataset.color}})}
 function applyTheme(){const t=themeOf();
  let el=document.getElementById('themecss');if(!el){el=document.createElement('style');el.id='themecss';document.head.append(el)}
- el.textContent=`:root{--accent:${t.a};--accent-soft:${t.s}}.fab{box-shadow:0 6px 20px ${t.a}59}@media (prefers-color-scheme: dark){:root{--accent:${t.da};--accent-soft:${t.ds}}.hero{background:${t.dh}}}`;
+ el.textContent=`:root{--accent:${t.a};--accent-soft:${t.s}}.fab{box-shadow:0 6px 20px ${t.a}59}@media (prefers-color-scheme: dark){:root{--accent:${t.da};--accent-soft:${t.ds}}.hero{background:${t.dh}}}`;applyModus();
 }
 /* ---------- Speicher ---------- */
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -1166,7 +1182,7 @@ function settingsSheet(){
    <p class="note" style="margin:10px 0 0">${isIOS()?'Exportieren öffnet das Teilen-Menü. Dort „In Dateien sichern“ wählen und in iCloud Drive speichern, z. B. im Ordner Finanzen. Gleichen Namen behalten und ersetzen.':'Exportieren lädt „Finanzen-Daten.json“ herunter. Danach die Datei in iCloud Drive (z. B. Ordner Finanzen) verschieben, damit iPhone und iPad sie finden.'}</p>
   </div>
   <button class="btn sec" data-act="workflow" style="margin:6px 0 4px">Mein Ablauf</button>
-  <div class="gt">Farbe der App</div><div class="grp"><div class="cats" id="themes">${Object.keys(THEMES).concat('eigen').map(k=>{const t=themeOf(k);return`<button data-act="set-theme" data-theme="${k}" class="${(st.theme||'gruen')===k?'on':''}" style="${(st.theme||'gruen')===k?'background:'+t.a+';color:#fff':''}"><span style="width:16px;height:16px;border-radius:8px;background:${t.a};box-shadow:0 0 0 2px #fff8"></span>${t.l}</button>`}).join('')}</div>${customColorRow(st.themeColor||themeOf().a,'tc')}<p class="note" style="margin:0;padding:0 14px 10px">Sehr helle Farben sind mit weißer Schrift schlecht lesbar.</p></div>
+  <div class="gt">Erscheinungsbild</div><div class="grp"><div class="seg">${modusHtml()}</div></div><div class="gt">Farbe der App</div><div class="grp"><div class="cats" id="themes">${Object.keys(THEMES).concat('eigen').map(k=>{const t=themeOf(k);return`<button data-act="set-theme" data-theme="${k}" class="${(st.theme||'gruen')===k?'on':''}" style="${(st.theme||'gruen')===k?'background:'+t.a+';color:#fff':''}"><span style="width:16px;height:16px;border-radius:8px;background:${t.a};box-shadow:0 0 0 2px #fff8"></span>${t.l}</button>`}).join('')}</div>${customColorRow(st.themeColor||themeOf().a,'tc')}<p class="note" style="margin:0;padding:0 14px 10px">Sehr helle Farben sind mit weißer Schrift schlecht lesbar.</p></div>
   <div class="gt">Lohn</div><div class="grp">${fm('st-lohn','Stundenlohn',st.stundenlohn)}
    <div class="fld"><label for="st-zu">Zuschlag</label><input id="st-zu" inputmode="decimal" value="${num(st.zuschlag*100)}"><span class="unit">%</span></div>
    <div class="fld"><label for="st-sa">Zuschlag samstags ab<small>Sonntags immer ganzer Tag</small></label><input id="st-sa" type="time" value="${st.samstagAb||'13:00'}"></div></div>
