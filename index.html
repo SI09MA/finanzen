@@ -253,6 +253,7 @@ nav.tabs button.on{color:var(--accent)}
 .dpick{position:relative;width:34px;height:34px;flex:none;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft);border-radius:9px;cursor:pointer}
 .dpick .ci{width:18px;height:18px}
 .fld .dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;border:0;cursor:pointer;min-width:0;-webkit-appearance:none;appearance:none}
+@media (max-width:759px){nav.tabs [data-tab=dash],nav.tabs a{display:none!important}}
 .npre{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pin{color:var(--amber);font-size:13px}
 @media (max-width:420px){nav.tabs button,nav.tabs a{font-size:10px;letter-spacing:-.01em}nav.tabs button svg,nav.tabs a svg{width:24px;height:24px}}
@@ -593,6 +594,7 @@ const $app=document.getElementById('app'),$tabs=document.getElementById('tabs'),
 const TABS=[{k:'home',l:'Übersicht',i:I.home},{k:'work',l:'Arbeit',i:I.clock},{k:'budget',l:'Budget',i:I.pie},{k:'entries',l:'Einträge',i:I.list},{k:'dash',l:'Dashboard',i:I.dash},{k:'notes',l:'Notizen',i:I.note}];
 function render(){
  applyTheme();
+ if(ui.tab==='dash'&&matchMedia('(max-width:759px)').matches)ui.tab='home'; // Dashboard nur auf iPad/Mac
  if(!db){renderWelcome();return}
  document.body.classList.remove('nonav');
  $tabs.classList.remove('hidden');
