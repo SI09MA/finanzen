@@ -280,6 +280,7 @@ nav.tabs button.on{color:var(--accent)}
 .fld .dtext.bad{color:var(--red)}
 .dpick{position:relative;width:34px;height:34px;flex:none;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft);border-radius:9px;cursor:pointer}
 .dpick .ci{width:18px;height:18px}
+.wlink{width:40px;height:40px;flex:none;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft);border-radius:10px}
 .fld .dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;border:0;cursor:pointer;min-width:0;-webkit-appearance:none;appearance:none}
 @media (max-width:759px){nav.tabs [data-tab=dash],nav.tabs a{display:none!important}}
 .npre{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -373,6 +374,7 @@ applyModus();
 "use strict";
 /* ---------- Icons ---------- */
 const I={
+ wish:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
  pie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>',
@@ -510,11 +512,11 @@ try{db=JSON.parse(lsGet(KEY)||'null')}catch(e){db=null}
 let ui={tab:'home',month:null};
 try{Object.assign(ui,JSON.parse(lsGet(UI)||'{}'))}catch(e){}
 ui.month=monthKey(new Date()); // immer mit aktuellem Monat starten
-try{const qt=new URLSearchParams(location.search).get('tab');if(['home','work','budget','entries','dash','notes'].includes(qt)){ui.tab=qt;lsSet(UI,JSON.stringify({tab:ui.tab,dashMode:ui.dashMode}));history.replaceState(null,'',location.pathname)}}catch(e){} // Link wie ?tab=work öffnet direkt einen Reiter
+try{const qt=new URLSearchParams(location.search).get('tab');if(['home','work','budget','entries','dash','wishes','notes'].includes(qt)){ui.tab=qt;lsSet(UI,JSON.stringify({tab:ui.tab,dashMode:ui.dashMode}));history.replaceState(null,'',location.pathname)}}catch(e){} // Link wie ?tab=work öffnet direkt einen Reiter
 function emptyDb(){return{app:'finanzen',version:1,updatedAt:new Date().toISOString(),
  settings:{stundenlohn:14,zuschlag:.25,samstagAb:'13:00',startLabel:'',startBar:0,startSpar:0,
   vorlage:{taschengeld:70,claude:22,icloud:1,zero:50,zeroImGiro:false,familiensteuer:0,monatsgeld:50}},
- shifts:[],budget:{},entries:[],assets:[],notes:[],sync:{}}}
+ shifts:[],budget:{},entries:[],assets:[],notes:[],wishes:[],sync:{}}}
 function save(){db.updatedAt=new Date().toISOString();
  if(!lsSet(KEY,JSON.stringify(db)))toast('Speichern fehlgeschlagen. Speicher voll oder privates Fenster?');}
 function saveUi(){lsSet(UI,JSON.stringify({tab:ui.tab,dashMode:ui.dashMode}))}
@@ -583,10 +585,18 @@ function pots(){return db.settings.pots=db.settings.pots||[]}
 function potOf(id){return pots().find(p=>p.id===id)}
 function refLabel(r){if(r==='giro')return'Girokonto';if(r==='bar')return'Bar';const p=r&&r.startsWith('pot:')?potOf(r.slice(4)):null;return p?p.name:'Gelöschter Topf'}
 function potFlows(id,from,to){// Summe Zu- und Abflüsse in Monaten from..to (inkl.)
- let v=0;Object.keys(db.budget).forEach(m=>{if(m>=from&&m<=to){const b=db.budget[m];v+=(+((b.pots||{})[id])||0)+(b.sparenTopf===id?+b.sparen||0:0)+(b.leerungTopf===id?+b.leerung||0:0)}});
+ let v=0;Object.keys(db.budget).forEach(m=>{if(m>=from&&m<=to){const b=db.budget[m];v+=(+((b.pots||{})[id])||0)+(b.sparenTopf===id?+b.sparen||0:0)+(b.leerungTopf===id?+b.leerung||0:0)+wishToPot(b,id)}});
  db.entries.forEach(e=>{if(e.richtung==='Um'&&e.date){const m=e.date.slice(0,7);if(m>=from&&m<=to){if(e.nach==='pot:'+id)v+=+e.betrag||0;if(e.von==='pot:'+id)v-=+e.betrag||0}}});
  return v}
 function potBalance(id,k){const p=potOf(id);return (p?+p.start||0:0)+potFlows(id,'0000-00',k)}
+/* Wünsche: Budget-Beträge stehen in budget[monat].wishes[wunschId]={v,pot} und zählen im Topf „pot“ mit. w.start = von Hand eingetragen, reine Zuordnung, ändert keinen Topf. */
+function wishes(){return db.wishes=db.wishes||[]}
+function wishOf(id){return wishes().find(w=>w.id===id)}
+function wishPot(w){return potOf(w.pot)||pots().find(p=>/^(ziele?|wünsche?|wunsch)$/i.test(p.name.trim()))||pots()[0]}
+function wishToPot(b,id){return Object.values(b.wishes||{}).reduce((a,x)=>a+(x.pot===id?+x.v||0:0),0)}
+function wishFlows(id,from,to){return Object.keys(db.budget).reduce((a,m)=>a+(m>=from&&m<=to?+(((db.budget[m].wishes||{})[id]||{}).v)||0:0),0)}
+function wishSaved(w,k){return Math.round(((+w.start||0)+wishFlows(w.id,'0000-00',k))*100)/100}
+function wishUrl(t){t=String(t||'').trim();if(!t)return'';const m=t.match(/https?:\/\/\S+/i);if(m)return m[0];return /^[a-z0-9-]+(\.[a-z0-9-]+)+([\/?#]\S*)?$/i.test(t)?'https://'+t:null} // auch geteilter Text „Name https://…“; null = kein Link
 /* Leerung geht immer in Monthly Save, Sparen in Sparen. Topf wird einmal am Namen erkannt und dann per id gemerkt (Umbenennen ist ok). */
 function autoPot(key,re){const st=db.settings;let p=st[key]&&potOf(st[key]);if(!p){p=pots().find(x=>re.test(x.name));if(p)st[key]=p.id}return p}
 function leerPot(){return autoPot('leerPot',/monthly\s*save|monatssparen/i)}
@@ -598,8 +608,9 @@ function migrateBudget(){if(!db||!pots().length)return;const lp=leerPot(),sp=spa
   if(+b.leerung&&!potOf(b.leerungTopf)&&neu&&lp)b.leerungTopf=lp.id})}
 function okUrl(u){u=String(u||'').trim();return /^(https:\/\/|shareddocuments:\/\/|claude:\/\/|notion:\/\/)/i.test(u)?u:''}
 function B(k){const b=db.budget[k];const o={};BUDGET_FIELDS.forEach(f=>o[f]=b?(+b[f]||0):0);
- o.pots=(b&&b.pots)||{};o.potSum=Object.values(o.pots).reduce((a,x)=>a+(+x||0),0);o.sparenTopf=b?b.sparenTopf||'':'';o.leerungTopf=b?b.leerungTopf||'':'';
+ o.pots=(b&&b.pots)||{};o.wishes=(b&&b.wishes)||{};o.potSum=potSumOf(o);o.sparenTopf=b?b.sparenTopf||'':'';o.leerungTopf=b?b.leerungTopf||'':'';
  o.zeroImGiro=b?!!b.zeroImGiro:false;o.exists=!!b;o.gehaltAus=b?b.gehaltAus||'':'';o.barNotiz=b?b.barNotiz||'':'';o.sonstigesNotiz=b?b.sonstigesNotiz||'':'';return o}
+function potSumOf(n){return Object.values(n.pots).reduce((a,x)=>a+(+x||0),0)+Object.values(n.wishes||{}).reduce((a,x)=>a+(+x.v||0),0)}
 function budgetCalc(b){
  const barGesamt=b.familiensteuer+b.hold+b.au+b.bar;
  const fix=b.claude+b.icloud+(b.zeroImGiro?b.zero:0);
@@ -645,7 +656,7 @@ new MutationObserver(()=>{cancelAnimationFrame(fitStats._r);fitStats._r=requestA
 window.addEventListener('resize',()=>requestAnimationFrame(fitStats));
 /* ---------- UI-Grundgerüst ---------- */
 const $app=document.getElementById('app'),$tabs=document.getElementById('tabs'),$fab=document.getElementById('fab');
-const TABS=[{k:'home',l:'Übersicht',i:I.home},{k:'work',l:'Arbeit',i:I.clock},{k:'budget',l:'Budget',i:I.pie},{k:'entries',l:'Einträge',i:I.list},{k:'dash',l:'Dashboard',i:I.dash},{k:'notes',l:'Notizen',i:I.note}];
+const TABS=[{k:'home',l:'Übersicht',i:I.home},{k:'work',l:'Arbeit',i:I.clock},{k:'budget',l:'Budget',i:I.pie},{k:'entries',l:'Einträge',i:I.list},{k:'dash',l:'Dashboard',i:I.dash},{k:'wishes',l:'Wünsche',i:I.wish},{k:'notes',l:'Notizen',i:I.note}];
 function render(){
  applyTheme();
  if(ui.tab==='dash'&&matchMedia('(max-width:759px)').matches)ui.tab='home'; // Dashboard nur auf iPad/Mac
@@ -653,16 +664,16 @@ function render(){
  document.body.classList.remove('nonav');
  $tabs.classList.remove('hidden');
  $tabs.firstElementChild.innerHTML=`<div class="navhead"><span>Finanzen</span><button data-act="gsearch" aria-label="Suchen">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}</button></div>`+TABS.map(t=>`<button class="${ui.tab===t.k?'on':''}" data-tab="${t.k}">${t.i}<span>${t.l}</span></button>`).join('')+`<a href="${claudeLink()}" ${isIOS()?'target="_blank" rel="noopener"':''} aria-label="Claude öffnen">${I.chat}<span>Claude</span></a>`;
- const title={home:'Übersicht',work:'Arbeit',budget:'Budget',entries:'Einträge',dash:'Dashboard',notes:'Notizen'}[ui.tab]||'Übersicht';
+ const title={home:'Übersicht',work:'Arbeit',budget:'Budget',entries:'Einträge',dash:'Dashboard',wishes:'Wünsche',notes:'Notizen'}[ui.tab]||'Übersicht';
  const yr=ui.tab==='dash'&&ui.dashMode!=='roll';
  let h=`<header class="top"><h1>${title}</h1><div style="display:flex;gap:2px"><button class="iconbtn gsb" data-act="gsearch" aria-label="Suchen">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>').replace('class="ci"','class="ci" style="width:24px;height:24px"')}</button><button class="iconbtn" data-act="settings" aria-label="Einstellungen">${I.gear}</button></div></header>
  ${syncBar()}
- ${ui.tab==='notes'?'':`<div class="monthbar"><button data-act="${yr?'prevY':'prev'}" aria-label="Zurück">${I.left}</button>
+ ${ui.tab==='notes'||ui.tab==='wishes'?'':`<div class="monthbar"><button data-act="${yr?'prevY':'prev'}" aria-label="Zurück">${I.left}</button>
  <button class="lbl" data-act="now" style="width:auto">${yr?'Jahr '+ui.month.slice(0,4):ui.tab==='dash'?'12 Monate bis '+monthName(ui.month):monthName(ui.month)}${(yr?ui.month.slice(0,4)!==String(new Date().getFullYear()):ui.month!==monthKey(new Date()))?'<small>zurück zu heute</small>':''}</button>
  <button data-act="${yr?'nextY':'next'}" aria-label="Weiter">${I.right}</button></div>`}`;
- h+=({home:viewHome,work:viewWork,budget:viewBudget,entries:viewEntries,dash:viewDash,notes:viewNotes}[ui.tab]||viewHome)();
+ h+=({home:viewHome,work:viewWork,budget:viewBudget,entries:viewEntries,dash:viewDash,wishes:viewWishes,notes:viewNotes}[ui.tab]||viewHome)();
  $app.innerHTML=h;
- const fab={work:'shift',entries:'entry',budget:'budget',notes:'choose'}[ui.tab];
+ const fab={work:'shift',entries:'entry',budget:'budget',wishes:'wish',notes:'choose'}[ui.tab];
  $fab.classList.toggle('hidden',!fab);$fab.dataset.act=fab?'new-'+fab:'';$fab.innerHTML=I.plus;
 }
 function relTime(iso){const d=new Date(iso),n=new Date();const t=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -830,7 +841,7 @@ function viewBudget(){
  h+=`<div class="card flow"><h3>Bar behalten</h3>${row('Familiensteuer',b.familiensteuer)}${row('Hold',b.hold)}${row('Au',b.au)}${row('Bar ins Portemonnaie'+(b.barNotiz?' ('+esc(b.barNotiz)+')':''),b.bar)}
   <div class="r tot"><span>Bar gesamt</span><span>${eur(c.barGesamt)}</span></div></div>`;
  h+=`<div class="card flow"><h3>Aufs Konto</h3><div class="r"><span>Einzahlen</span><span>${eur(c.einzahlung)}</span></div>
-  ${row('→ Sparkonto (alt, ohne Topf)',b.sparen)}${Object.entries(b.pots).map(([id,x])=>row('→ Topf '+esc(refLabel('pot:'+id)),+x)).join('')}${row('→ Monatsgeld (Giro)',b.monatsgeld)}${!b.zeroImGiro?row('→ Zero',b.zero):''}${row('→ Extra aufs Giro'+(b.sonstigesNotiz?' ('+esc(b.sonstigesNotiz)+')':''),b.sonstiges)}
+  ${row('→ Sparkonto (alt, ohne Topf)',b.sparen)}${Object.entries(b.pots).map(([id,x])=>row('→ Topf '+esc(refLabel('pot:'+id)),+x)).join('')}${Object.entries(b.wishes).map(([id,x])=>row('→ Wunsch '+esc(wishOf(id)?.name||'')+' ('+esc(refLabel('pot:'+x.pot))+')',+x.v)).join('')}${row('→ Monatsgeld (Giro)',b.monatsgeld)}${!b.zeroImGiro?row('→ Zero',b.zero):''}${row('→ Extra aufs Giro'+(b.sonstigesNotiz?' ('+esc(b.sonstigesNotiz)+')':''),b.sonstiges)}
   ${b.leerung?`<div class="r"><span>Leerung Vormonat → ${esc(potOf(b.leerungTopf)?.name||'Sparkonto')}</span><span>${eur(b.leerung)}</span></div>`:''}</div>`;
  h+=`</div><div>`;
  h+=`<div class="card flow"><h3>Girokonto im Monat</h3>${row('Monatsgeld',b.monatsgeld)}${row('Extra',b.sonstiges)}${row('Taschengeld',b.taschengeld)}
@@ -943,6 +954,37 @@ function notesBody(){
  if(!notes().length)return`<div class="card"><div class="note" style="margin:0 0 10px">Freie Notizen mit Titel, z. B. Ideen, Kaufpläne oder was du dir merken willst.</div><button class="btn sec" data-act="new-note">${I.plus} Erste Notiz</button></div>`;
  if(!list.length)return`<div class="empty">Nichts gefunden.</div>`;
  return`<div class="list">${list.map(n=>noteRow(n)).join('')}</div>`}
+/* ---------- Ansicht: Wünsche ---------- */
+function wishRow(w,hl){hl=hl||esc;
+ const now=monthKey(new Date()),s=wishSaved(w,now),plan=wishFlows(w.id,shiftMonth(now,1),'9999-12'),pr=+w.price||0,u=w.url&&wishUrl(w.url);
+ const sub=w.done?'Gekauft':[pr?(s>=pr?'✓ Genug gespart':Math.floor(Math.max(0,s)/pr*100)+' % · noch '+eur(pr-s)):'ohne Preis',plan?'geplant + '+eur(plan):''].filter(Boolean).join(' · ');
+ return`<div class="li" style="padding:0 12px 0 0"><button data-act="edit-wish" data-id="${w.id}" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;padding:12px 0 12px 14px"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">${w.done?svgI('<path d="M5 12.5l4.5 4.5L19 7.5"/>'):CI.Stern}</div><div class="mid"><div class="t">${hl(w.name)}</div><div class="s" style="white-space:normal">${sub}</div>${pr&&!w.done?`<div class="goalbar"><div style="width:${Math.min(100,Math.max(0,s/pr*100))}%;background:var(--accent)"></div></div>`:''}</div><div class="amt">${w.done?eur(pr):eur(s)}${pr&&!w.done?`<small>von ${eur(pr)}</small>`:''}</div></button>${u?`<a class="wlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Link öffnen: ${esc(w.name)}">${svgI('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}</a>`:''}</div>`}
+function viewWishes(){
+ const open=wishes().filter(w=>!w.done),done=wishes().filter(w=>w.done),now=monthKey(new Date());
+ if(!wishes().length)return`<div class="card"><div class="note" style="margin:0 0 10px">Trag hier ein, was du dir kaufen willst: Name, Preis, Link und was du schon gespart hast. Jeder Wunsch steht danach im Budget unter „Sparkonto“, dort legst du pro Monat etwas dafür zurück.</div><button class="btn sec" data-act="new-wish">${I.plus} Ersten Wunsch anlegen</button></div>`;
+ const sum=f=>open.reduce((a,w)=>a+f(w),0);
+ let h=`<div class="hero"><div class="k">Fehlt noch</div><div class="v">${eur(sum(w=>Math.max(0,(+w.price||0)-wishSaved(w,now))))}</div><div class="row"><span>Gespart <b>${eur(sum(w=>wishSaved(w,now)))}</b></span><span>Preis gesamt <b>${eur(sum(w=>+w.price||0))}</b></span></div></div>`;
+ h+=open.length?`<div class="list">${open.map(w=>wishRow(w)).join('')}</div>`:`<div class="empty">Keine offenen Wünsche.</div>`;
+ if(done.length)h+=`<div class="dayhdr">Gekauft</div><div class="list">${done.map(w=>wishRow(w)).join('')}</div>`;
+ return h}
+function wishForm(id){
+ const orig=id?wishOf(id):null,w=orig?{...orig}:{id:uid(),name:'',price:'',url:'',start:0,pot:'',done:false};
+ const now=monthKey(new Date()),flows=wishFlows(w.id,'0000-00',now),dp=wishPot(w);
+ const el=openSheet(orig?'Wunsch':'Neuer Wunsch',`
+  <div class="grp">${f('w-name','Name',w.name,'text','maxlength="40" placeholder="z. B. Laufschuhe"')}${fm('w-price','Preis',w.price)}${f('w-url','Link',w.url||'','text','inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…"')}</div>
+  <div class="grp">${fm('w-saved','Schon gespart'+(flows?`<small>davon ${eur(flows)} aus dem Budget</small>`:''),wishSaved(w,now))}
+  ${pots().length?`<div class="fld"><label for="w-pot">Topf<small>dahin geht das Geld aus dem Budget</small></label><select id="w-pot">${pots().map(p=>`<option value="${p.id}" ${dp&&dp.id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`:''}</div>
+  <p class="note" style="margin:-6px 4px 14px">„Schon gespart“ ist nur ein Merker und ändert keinen Topf. Neues Geld planst du im Budget ein.${pots().length?'':' Dafür brauchst du zuerst einen Topf (Übersicht → Töpfe).'}</p>
+  ${orig?`<div class="grp"><div class="fld"><label for="w-done">Gekauft<small>verschwindet dann aus neuen Budgets</small></label><label class="toggle"><input type="checkbox" id="w-done" ${w.done?'checked':''}><span></span></label></div></div>
+  <p class="note" style="margin:-6px 4px 14px">Das Geld im Topf bewegt sich dadurch nicht. Trag bei Einträge eine Umbuchung Topf → Girokonto und die Ausgabe ein.</p>
+  <button class="btn danger" data-act="del-wish" data-id="${w.id}">Wunsch löschen</button>`:''}`,
+ ()=>{const nm=v('w-name').trim(),u=wishUrl(v('w-url'));if(!nm){toast('Namen eingeben');return false}
+  if(u===null){toast('Das ist kein gültiger Link');return false}
+  Object.assign(w,{name:nm,price:pn(v('w-price')),url:u,start:Math.round((pn(v('w-saved'))-flows)*100)/100});
+  if(pots().length)w.pot=v('w-pot');if(orig)w.done=sheetEl.querySelector('#w-done').checked;
+  if(orig)Object.assign(orig,w);else wishes().push(w);save();toast('Gespeichert');return true});
+ if(!orig)setTimeout(()=>el.querySelector('#w-name')?.focus(),300);
+}
 function chooseSheet(){
  openSheet('Neu',`<button class="btn" data-act="new-asset" style="margin-bottom:10px">${CI.Aktien.replace('class="ci"','class="ci" style="width:20px;height:20px"')} Neue Anlage</button><button class="btn sec" data-act="new-note">${I.note} Neue Notiz</button>`,null);
 }
@@ -1119,6 +1161,7 @@ function entryForm(e){
 function budgetForm(){
  const k=ui.month,b=B(k),X=shiftMonth(k,-1),mX=MONATE[+X.slice(5)-1];
  const wX=workMonth(X),prevPay=wX.p,lp=leerPot();
+ const bw=pots().length?wishes().filter(w=>!w.done||b.wishes[w.id]):[];
  const altSpar=!pots().length||b.sparen>0,altLeer=b.leerung>0&&!potOf(b.leerungTopf);
  const leerZiel=potOf(b.leerungTopf)||lp;
  const fs=(id,label,sub,val)=>`<div class="fld"><label for="${id}">${label}<small>${sub}</small></label><input id="${id}" class="money" inputmode="decimal" value="${esc(fmtMoney(+val||0))}" placeholder="0,00"><span class="unit">€</span></div>`;
@@ -1132,9 +1175,10 @@ function budgetForm(){
   <div class="bsec"><div class="gt">2. Bar behalten</div><div class="grp">${fm('b-familiensteuer','Familiensteuer',b.familiensteuer)}${fm('b-hold','Hold',b.hold)}${b.au?fm('b-au','Au bar (alt)',b.au):'<input type="hidden" id="b-au" value="0">'}${fm('b-bar','Portemonnaie',b.bar)}${f('b-barNotiz','Wofür?',b.barNotiz,'text','placeholder="optional"')}</div></div>
   <div class="bsec"><div class="gt">3. Sparkonto</div><div class="grp">
    ${pots().map(pt=>`<div class="fld"><label for="bp-${pt.id}" style="display:flex;align-items:center;gap:10px"><span style="color:${pt.c};display:flex">${CI[pt.i]||CI.Sparschwein}</span><span>${esc(pt.name)}<small id="bs-${pt.id}"></small></span></label><input id="bp-${pt.id}" class="money" inputmode="decimal" value="${esc(fmtMoney(+b.pots[pt.id]||0))}" placeholder="0,00"><span class="unit">€</span></div>`).join('')}
+   ${bw.length?`<div class="fld" style="min-height:34px;color:var(--ink3);font-size:13px;font-weight:600">Wünsche</div>`:''}${bw.map(w=>`<div class="fld"><label for="bw-${w.id}" style="display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0"><span style="color:var(--accent);display:flex">${CI.Stern}</span><span style="min-width:0;overflow-wrap:anywhere">${esc(w.name)}<small id="bws-${w.id}"></small></span></label><input id="bw-${w.id}" class="money" inputmode="decimal" value="${esc(fmtMoney(+(b.wishes[w.id]||{}).v||0))}" placeholder="0,00" style="min-width:80px"><span class="unit">€</span></div>`).join('')}
    ${altSpar?fm('b-sparen',pots().length?'Sparen (alt, ohne Topf)':'Sparen',b.sparen):'<input type="hidden" id="b-sparen" value="0">'}
    ${fs('b-leerung','Leerung '+mX,altLeer?'alter Monat, zählt in keinem Topf':leerZiel?'geht in '+esc(leerZiel.name):'Topf „Monthly Save“ fehlt',b.leerung)}
-   <div class="fld ro" style="background:var(--accent-soft)"><label>Aufs Sparkonto<small>Töpfe + Leerung, rechnet die App</small></label><span id="b-sparsum"></span></div>
+   <div class="fld ro" style="background:var(--accent-soft)"><label>Aufs Sparkonto<small>Töpfe${bw.length?' + Wünsche':''} + Leerung, rechnet die App</small></label><span id="b-sparsum"></span></div>
    <button class="fld" data-act="new-pot" style="width:100%;color:var(--accent);font-weight:600;justify-content:flex-start;gap:8px">${svgI('<path d="M12 5v14M5 12h14"/>')}Neuer Topf</button></div></div>
   <div class="bsec"><div class="gt">4. Girokonto</div><div class="grp">${fm('b-monatsgeld','Monatsgeld',b.monatsgeld)}
    ${fs('b-sonstiges','Extra','nur wenn du mehr als das Monatsgeld brauchst',b.sonstiges)}${f('b-sonstigesNotiz','Wofür?',b.sonstigesNotiz,'text','placeholder="optional"')}
@@ -1151,7 +1195,8 @@ function budgetForm(){
  const read=()=>{const n={pots:readPots(),sparenTopf:'',gehaltAus:b.gehaltAus||defaultGehaltAus(k),barNotiz:v('b-barNotiz').trim(),sonstigesNotiz:v('b-sonstigesNotiz').trim(),zeroImGiro:b.zeroImGiro};
   BUDGET_FIELDS.forEach(x=>n[x]=pn(v('b-'+x)));
   n.leerungTopf=altLeer&&n.leerung===b.leerung?'':leerZiel?leerZiel.id:'';
-  n.potSum=Object.values(n.pots).reduce((a,x)=>a+x,0);return n};
+  n.wishes={};bw.forEach(w=>{const x=pn(v('bw-'+w.id)),old=b.wishes[w.id];if(x)n.wishes[w.id]={v:x,pot:old&&potOf(old.pot)?old.pot:wishPot(w).id}});
+  n.potSum=potSumOf(n);return n};
  const saved=db.budget[k]||{};let lastSteps='';
  const upd=()=>{if(sheetEl!==el)return;const n=read(),c=budgetCalc(n),d=n.gehalt-prevPay;
   const cell=(l,x,neg)=>`<div class="r"><span>${l}</span><b class="${neg?'neg':''}">${x}</b></div>`;
@@ -1161,8 +1206,10 @@ function budgetForm(){
   el.querySelector('#b-fixsum').textContent=eur(n.claude+n.icloud+n.zero);
   [['bar','barNotiz'],['sonstiges','sonstigesNotiz']].forEach(([a,t])=>el.querySelector('#b-'+t).closest('.fld').classList.toggle('hidden',!n[a]&&!n[t]));
   pots().forEach(p=>{const i=el.querySelector('#bs-'+p.id);if(!i)return;
-   const before=potBalance(p.id,k)-(+((saved.pots||{})[p.id])||0)-(saved.leerungTopf===p.id?+saved.leerung||0:0);
-   i.textContent='danach '+eur(before+(n.pots[p.id]||0)+(n.leerungTopf===p.id?n.leerung:0))});
+   const before=potBalance(p.id,k)-(+((saved.pots||{})[p.id])||0)-(saved.leerungTopf===p.id?+saved.leerung||0:0)-wishToPot(saved,p.id);
+   i.textContent='danach '+eur(before+(n.pots[p.id]||0)+(n.leerungTopf===p.id?n.leerung:0)+wishToPot(n,p.id))});
+  bw.forEach(w=>{const s=wishSaved(w,k)-(+(b.wishes[w.id]||{}).v||0)+(+(n.wishes[w.id]||{}).v||0);
+   el.querySelector('#bws-'+w.id).textContent='danach '+eur(s)+(+w.price?' von '+eur(+w.price):'')+' · Topf '+(refLabel('pot:'+(n.wishes[w.id]?.pot||wishPot(w).id)))});
   el.querySelector('#b-ablauf').innerHTML=ablaufHtml(k,n);
   const st=checkSteps(k,n);const sh=checklistHtml(k,n);if(sh!==lastSteps)el.querySelector('#b-steps').innerHTML=lastSteps=sh; // nur bei Änderung, sonst geht ein Tipp aufs Häkchen verloren
   el.querySelector('.chk-prog').textContent=st.filter(x=>doneOf(k).includes(x.id)).length+' von '+st.length};
@@ -1202,6 +1249,9 @@ function updThemeChips(){const box=sheetEl&&sheetEl.querySelector('#themes');if(
 function readPots(){const o={};pots().forEach(p=>{const i=sheetEl&&sheetEl.querySelector('#bp-'+p.id);const x=i?pn(i.value):0;if(x)o[p.id]=x});return o}
 function defaultGehaltAus(k){return 'Gehalt AW '+MONATE[+shiftMonth(k,-1).slice(5)-1]}
 function doneOf(k){return (db.budget[k]&&db.budget[k].done)||[]}
+function zielList(n){ // alle Überweisungen Giro → Töpfe: erst Töpfe, dann Wünsche (mit Zieltopf)
+ return Object.entries(n.pots).filter(([id,x])=>+x&&potOf(id)).map(([id,x])=>({t:esc(potOf(id).name),x:+x}))
+  .concat(Object.entries(n.wishes||{}).filter(([,x])=>+x.v).map(([id,x])=>({t:esc(wishOf(id)?.name||'Wunsch'),x:+x.v,pot:esc(refLabel('pot:'+x.pot))})))}
 function checkSteps(N,n){
  if(!n){n=B(N);if(!n.exists)Object.assign(n,db.settings.vorlage)}const c=budgetCalc(n),lpN=esc(leerPot()?.name||'Monthly Save'),puN=esc(pufferPot()?.name||'Giro Puffer'),puffer=eur0(n.zero+n.monatsgeld);
  const X=shiftMonth(N,-1),mX=MONATE[+X.slice(5)-1],mN=MONATE[+N.slice(5)-1];
@@ -1209,7 +1259,7 @@ function checkSteps(N,n){
  const lt=d=>d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'});
  let lastTxt=lt(last);const wd=last.getDay();
  if(wd===0||wd===6){const v=new Date(last);v.setDate(v.getDate()-(wd===0?2:1));lastTxt=lt(v)+' (31. ist Wochenende)'.replace('31',String(last.getDate()))}
- const ziele=Object.entries(n.pots).filter(([id,x])=>+x&&potOf(id)).map(([id,x])=>[esc(potOf(id).name)+' '+mN,eur0(+x)]); // [Verwendungszweck, Betrag]
+ const ziele=zielList(n).map(z=>[z.t+' '+mN,eur0(z.x)+(z.pot?' in '+z.pot:'')]); // [Verwendungszweck, Betrag]
  return[
  {id:'n_b1',sec:'Einträge',t:`Alle Ausgaben vom ${mX} mit Datum eintragen`},
  {id:'n_c2',sec:'Geld',t:`Girokonto → ${lpN}`,ueb:[[`Leerung ${mX}`,n.leerung?eur0(n.leerung):'ganzer Rest']],sub:`Bis ${lastTxt}: alles, was noch auf dem Giro ist. Betrag oben bei „Leerung ${mX}“ eintragen.`},
@@ -1223,7 +1273,7 @@ function ablaufHtml(N,n){ // Monatsablauf wie in der PDF, mit den Beträgen des 
  if(!n){n=B(N);if(!n.exists)Object.assign(n,db.settings.vorlage)}
  const c=budgetCalc(n),mX=MONATE[+shiftMonth(N,-1).slice(5)-1],mN=MONATE[+N.slice(5)-1],nr=+N.slice(5);
  const lpN=esc(leerPot()?.name||'Monthly Save'),puN=esc(pufferPot()?.name||'Giro Puffer'),fix=n.claude+n.icloud+n.zero,puffer=n.monatsgeld+n.zero;
- const ziele=Object.entries(n.pots).filter(([id,x])=>+x),inPots=n.potSum+n.sparen,da=n.gehalt>0;
+ const ziele=zielList(n),inPots=n.potSum+n.sparen,da=n.gehalt>0;
  let g=0,i=0,h='';
  const line=(auto,t,vz,sub,betrag,stand)=>{h+=`<div class="ab-r${auto?' auto':''}"><span class="n">${auto?'·':++i}</span><div class="m"><span class="t">${t}</span>${sub?`<small>${sub}</small>`:''}${vz.map(x=>`<span class="vz">${x}</span>`).join('')}</div><b>${betrag}</b><span class="g">${stand}</span></div>`};
  line(0,`Ausgaben vom ${mX} eintragen`,[],'','','');
@@ -1232,7 +1282,7 @@ function ablaufHtml(N,n){ // Monatsablauf wie in der PDF, mit den Beträgen des 
  g+=n.taschengeld;line(1,`1.${nr}. Taschengeld kommt`,[],'','+ '+eur0(n.taschengeld),eur0(g));
  g-=fix;line(1,`2.${nr}. Zero, Claude, iCloud gehen ab`,[],'','− '+eur0(fix),eur0(g));
  g+=c.einzahlung;line(0,'Bargeld aufs Girokonto einzahlen',[],'wenn das Gehalt da ist',da?'+ '+eur0(c.einzahlung):'–',da?eur0(g):'–');
- g-=inPots;line(0,'Girokonto → Töpfe',ziele.map(([id])=>esc(potOf(id)?.name||'Topf')+' '+mN),'',ziele.length?ziele.map(([,x])=>eur0(+x)).join(' + '):eur0(inPots),da?eur0(g):'–');
+ g-=inPots;line(0,'Girokonto → Töpfe',ziele.map(z=>z.t+' '+mN+(z.pot?' (in '+z.pot+')':'')),'',ziele.length?ziele.map(z=>eur0(z.x)).join(' + '):eur0(inPots),da?eur0(g):'–');
  g-=puffer;line(0,`Girokonto → ${puN}`,['Puffer '+mN],'Zero + Monatsgeld zurück',eur0(puffer),da?eur0(g):'–');
  line(0,'Sichern',[],'Datei in iCloud Drive ersetzen','','');
  return `<div class="ab"><div class="ab-r hd"><span class="n"></span><div class="m">Was · Verwendungszweck</div><span>Betrag</span><span class="g">Giro danach</span></div>${h}<div class="ab-tot"><span>Frei im ${mN}</span><b class="${c.freiGiro<0?'neg':''}">${eur0(c.freiGiro)}</b></div></div>`+
@@ -1375,10 +1425,12 @@ function globalSearch(q){
  const bu=Object.keys(db.budget).filter(k=>{const b=db.budget[k];return has(monthName(k),b.gehaltAus,b.barNotiz,b.sonstigesNotiz,defaultGehaltAus(k))}).sort().reverse();
  const po=pots().filter(p=>has(p.name));const ca=allCats().filter(c=>has(c.k));
  const an=assets().filter(a=>has(a.name,a.art,a.notiz));const no=notes().filter(n=>has(n.title,n.text));
- const total=ent.length+sh.length+bu.length+po.length+ca.length+an.length+no.length;
+ const wi=wishes().filter(w=>has(w.name,w.url||''));
+ const total=wi.length+ent.length+sh.length+bu.length+po.length+ca.length+an.length+no.length;
  if(!total)return'<div class="empty">Nichts gefunden.</div>';
  let h='';
  if(an.length)h+=`<div class="gt">Anlagen</div><div class="list">${an.map(a=>assetRow(a).replace('<div class="t">'+esc(a.name),'<div class="t">'+hl(a.name))).join('')}</div>`;
+ if(wi.length)h+=`<div class="gt">Wünsche</div><div class="list">${wi.map(w=>wishRow(w,hl)).join('')}</div>`;
  if(no.length)h+=`<div class="gt">Notizen</div><div class="list">${no.map(n=>noteRow(n,hl)).join('')}</div>`;
  if(po.length)h+=`<div class="gt">Töpfe</div><div class="list">${po.map(p=>`<button class="li" data-act="edit-pot" data-id="${p.id}"><div class="ic" style="background:${p.c}22;color:${p.c}">${CI[p.i]||CI.Sparschwein}</div><div class="mid"><div class="t">${hl(p.name)}</div><div class="s">jetzt ${eur(potBalance(p.id,monthKey(new Date())))}</div></div></button>`).join('')}</div>`;
  if(ca.length)h+=`<div class="gt">Kategorien</div><div class="list">${ca.map(c=>{const n=db.entries.filter(e=>e.kategorie===c.k);return`<button class="li" data-act="gs-cat" data-name="${esc(c.k)}"><div class="ic" style="background:${c.c}22;color:${c.c}">${catIcon(c.k)}</div><div class="mid"><div class="t">${hl(c.k)}</div><div class="s">${n.length} Einträge · ${eur(n.filter(e=>e.richtung==='Raus').reduce((a,e)=>a+(+e.betrag||0),0))}</div></div></button>`}).join('')}</div>`;
@@ -1387,8 +1439,8 @@ function globalSearch(q){
  if(bu.length)h+=`<div class="gt">Budgets</div><div class="list">${bu.map(k=>{const b=db.budget[k];return`<button class="li" data-act="gs-budget" data-k="${k}"><div class="ic" style="background:var(--accent-soft);color:var(--accent)">${I.pie.replace('<svg','<svg style="width:20px;height:20px"')}</div><div class="mid"><div class="t">${hl(monthName(k))}</div><div class="s">${hl(b.gehaltAus||defaultGehaltAus(k))}</div></div><div class="amt">${eur(+b.gehalt||0)}</div></button>`}).join('')}</div>`;
  return h}
 function searchSheet(){
- const el=openSheet('Suchen',`<div class="etools" style="margin:0 0 6px"><div class="search">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="gq" type="search" placeholder="Netto, Weinbar, Sparen, November …" autocomplete="off" value="${esc(ui.gq||'')}"></div></div><div class="gres" id="gres">${globalSearch(ui.gq||'')||'<p class="note" style="margin:8px 4px">Durchsucht Einträge, Schichten, Budgets, Töpfe, Kategorien, Anlagen und Notizen über alle Monate.</p>'}</div>`,null,{cancel:'Schließen'});
- el.querySelector('#gq').addEventListener('input',e=>{ui.gq=e.target.value;el.querySelector('#gres').innerHTML=globalSearch(ui.gq)||'<p class="note" style="margin:8px 4px">Durchsucht Einträge, Schichten, Budgets, Töpfe, Kategorien, Anlagen und Notizen über alle Monate.</p>'});
+ const el=openSheet('Suchen',`<div class="etools" style="margin:0 0 6px"><div class="search">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="gq" type="search" placeholder="Netto, Weinbar, Sparen, November …" autocomplete="off" value="${esc(ui.gq||'')}"></div></div><div class="gres" id="gres">${globalSearch(ui.gq||'')||'<p class="note" style="margin:8px 4px">Durchsucht Einträge, Schichten, Budgets, Töpfe, Kategorien, Anlagen, Wünsche und Notizen über alle Monate.</p>'}</div>`,null,{cancel:'Schließen'});
+ el.querySelector('#gq').addEventListener('input',e=>{ui.gq=e.target.value;el.querySelector('#gres').innerHTML=globalSearch(ui.gq)||'<p class="note" style="margin:8px 4px">Durchsucht Einträge, Schichten, Budgets, Töpfe, Kategorien, Anlagen, Wünsche und Notizen über alle Monate.</p>'});
  setTimeout(()=>el.querySelector('#gq').focus(),250);
 }
 function potsSheet(){
@@ -1553,6 +1605,11 @@ document.addEventListener('click',async ev=>{
   case'set-theme':{db.settings.theme=t.dataset.theme;if(t.dataset.theme==='eigen'&&!db.settings.themeColor)db.settings.themeColor=(sheetEl&&sheetEl.querySelector('#tc-n')?.value)||'#1f6f54';save();render();updThemeChips();toast('Farbe: '+themeOf().l);break}
   case'new-asset':assetForm();break;
   case'edit-asset':assetForm(t.dataset.id);break;
+  case'new-wish':wishForm();break;
+  case'edit-wish':wishForm(t.dataset.id);break;
+  case'del-wish':{const id=t.dataset.id,w=wishOf(id),fl=wishFlows(id,'0000-00','9999-12');if(w&&await ask('Wunsch löschen?',`„${esc(w.name)}“ wird gelöscht.${fl?` Die ${eur(fl)} aus deinen Budgets bleiben in den Töpfen.`:''}`,'Löschen',true)){
+   Object.values(db.budget).forEach(b=>{const x=(b.wishes||{})[id];if(x){b.pots=b.pots||{};b.pots[x.pot]=Math.round(((+b.pots[x.pot]||0)+(+x.v||0))*100)/100;delete b.wishes[id]}}); // Geld bleibt im Topf
+   db.wishes=wishes().filter(y=>y.id!==id);save();render();toast('Gelöscht')}break}
   case'new-note':noteForm();break;
   case'edit-note':noteForm(t.dataset.id);break;
   case'goto-notes':ui.tab='notes';saveUi();render();window.scrollTo(0,0);break;
@@ -1578,7 +1635,7 @@ document.addEventListener('click',async ev=>{
   case'import':pickImport();break;
   case'fresh':db=emptyDb();db.sync={};save();render();break;
   case'undo-import':{if(await ask('Wiederherstellen?','Der Stand von direkt vor dem letzten Import wird zurückgeholt. Der aktuelle Stand wird ersetzt.','Wiederherstellen',false)){try{db=JSON.parse(lsGet(BACKUP));migrateBudget();lsDel(BACKUP);save();render();toast('Wiederhergestellt')}catch(e){toast('Kein Stand gefunden')}}break}
-  case'wipe':{if(await ask('Alles löschen?','Alle Schichten, Budgets, Einträge, Anlagen und Notizen auf diesem Gerät werden gelöscht. Exportiere vorher, wenn du sie behalten willst.','Alles löschen',true)){lsDel(KEY);lsDel(BACKUP);db=null;render()}break}
+  case'wipe':{if(await ask('Alles löschen?','Alle Schichten, Budgets, Einträge, Anlagen, Wünsche und Notizen auf diesem Gerät werden gelöscht. Exportiere vorher, wenn du sie behalten willst.','Alles löschen',true)){lsDel(KEY);lsDel(BACKUP);db=null;render()}break}
  }
 });
 migrateBudget();if(db)lsSet(KEY,JSON.stringify(db));
