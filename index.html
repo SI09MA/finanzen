@@ -269,6 +269,14 @@ nav.tabs button.on{color:var(--accent)}
 .buy input[type=date]{text-align:left;-webkit-appearance:none;appearance:none}
 .buy .x{width:30px;height:30px;border-radius:15px;display:grid;place-items:center;color:var(--red);background:var(--red-soft);font-weight:700}
 .buyhd{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;padding:10px 10px 0 14px;font-size:12px;color:var(--ink3)}
+.etools.eine{flex-wrap:nowrap}
+.etools .lupe{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:20px}
+.offen{display:flex;align-items:center;gap:10px;margin:0 0 12px 4px;font-size:14px;color:var(--ink2)}
+.offen>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.offen b{color:var(--ink)}
+.hero .prog{background:rgba(255,255,255,.25);margin:0 0 12px}
+.hero .prog div{background:#fff}
+.hero .v.neg{color:#ffd2c8}
 .nsearch{flex:1;min-width:0;max-width:260px;margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--card);border-radius:8px;padding:0 8px;box-shadow:var(--shadow);color:var(--ink3)}
 .nsearch .ci{width:15px;height:15px;flex:none}
 .nsearch input{flex:1;min-width:0;border:0;background:transparent;outline:none;padding:5px 0;font-size:14px}
@@ -354,6 +362,8 @@ html.creme{--bg:#fcf7f3;--card:#ffffff;--card2:#f8f2ec;--ink:#1c1b19;--ink2:#5f5
 @media (prefers-color-scheme: dark){html.creme{--bg:#171513;--card:#211e1b;--card2:#2a2623;--ink:#f5efe9;--ink2:#bdb4ab;--ink3:#978e85;--line:#352f2a;--knopf:#f5efe9;--knopftext:#1c1b19;
   --ring-weg:color-mix(in srgb,var(--accent) 38%,#211e1b);--ring-bleibt:var(--accent);--ring-leer:#352f2a;--shadow:none;--tab:rgba(33,30,27,.9)}}
 html.creme :is(header.top h1,.navhead span,.sheet .sh h2,.welcome h2,.acct .big,.stat .v,.kpi .v,.scard .st,.bigamt input,.ntitle){font-family:var(--serif);font-weight:400;letter-spacing:-.035em}
+html.creme .syncrow{margin-bottom:12px}
+html.creme .monthbar{margin-top:0}
 html.creme header.top h1{font-size:36px;line-height:1.15;margin-top:6px}
 html.creme .datum{font-size:14px;color:var(--ink2)}
 html.creme :is(.card,.list,.kpi,.scard,.grp,.abd){border:1px solid var(--line)}
@@ -362,16 +372,21 @@ html.creme :is(.btn,.minibtn){border-radius:999px}
 html.creme .btn:not(.sec):not(.danger){background:var(--knopf);color:var(--knopftext)}
 html.creme .btn.sec{background:var(--card);border:1px solid var(--line)}
 html.creme .fab{background:var(--knopf);color:var(--knopftext);box-shadow:0 6px 20px rgba(0,0,0,.22)}
-html.creme .hero{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+html.creme .hero{background:var(--accent-soft);color:var(--ink);box-shadow:none}
+html.creme .hero.ringhero{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
 html.creme .hero .k{color:var(--ink2);opacity:1}
-html.creme .hero .v{font-family:var(--serif);font-weight:400;letter-spacing:-.035em}
-html.creme .hero .row{color:var(--ink2);opacity:1}
-html.creme .hero .row b{color:var(--ink)}
+html.creme .hero .v{font-family:var(--serif);font-weight:400;font-size:46px;line-height:1.15;letter-spacing:-.035em;color:var(--accent)}
+html.creme .hero .v.neg,.ringbox .rv.neg{color:var(--red)}
+html.creme .hero .row{display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);opacity:1}
+html.creme .hero .row b{display:block;color:var(--ink);font-size:15px;margin-top:1px}
+html.creme .hero .prog{background:var(--card)}
+html.creme .hero .prog div{background:var(--accent)}
 .ringbox{position:relative;width:208px;height:208px;margin:4px auto 16px}
 .ringbox svg{width:100%;height:100%;display:block}
 .ringbox .mid{position:absolute;inset:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .ringbox .rk{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
-.ringbox .rv{font-family:var(--serif);font-size:35px;letter-spacing:-.035em;line-height:1.25;white-space:nowrap}
+.ringbox .rv{color:var(--accent);font-family:var(--serif);font-size:35px;letter-spacing:-.035em;line-height:1.25;white-space:nowrap}
+.ringbox .rv.neg{color:var(--red)}
 .ringbox .rv.lang{font-size:28px}
 .ringbox .rs{font-size:13px;color:var(--ink2)}
 .ring2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:12px;text-align:center}
@@ -397,6 +412,7 @@ function modusHtml(c){return[['auto','Automatisch'],['hell','Hell'],['dunkel','D
 document.addEventListener('click',e=>{const b=e.target.closest('[data-modus]');if(!b)return;try{localStorage.setItem(MODUS_KEY,b.dataset.modus)}catch(x){}applyModus();
  document.querySelectorAll('[data-modus]').forEach(x=>{const on=x.dataset.modus===modus();x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
 /* Stil: klassisch oder creme. Gilt wie der Modus nur fuer dieses Geraet */
+const VERSION=47;
 const STIL_KEY='finanzen-stil';
 function stil(){try{return localStorage.getItem(STIL_KEY)==='creme'?'creme':'klassisch'}catch(e){return'klassisch'}}
 function applyStil(){const c=stil()==='creme';document.documentElement.classList.toggle('creme',c);
@@ -730,7 +746,7 @@ function syncBar(){
  if(sy.fileExportAt)c.push({at:sy.fileExportAt,from:sy.lastImportFrom||'anderes Gerät'});
  c.sort((a,b)=>b.at.localeCompare(a.at));
  const ref=[sy.lastExport||'',sy.syncedAt||''].sort().pop();const unsent=db.updatedAt>ref;
- return`<div class="syncrow"><button class="syncbar ${unsent?'warnb':''}" data-act="settings"><span><span class="sdot" style="display:inline-block;margin-right:7px;vertical-align:1px"></span>${c.length?'Letzter Export: <b>'+esc(c[0].from)+'</b> · '+relTime(c[0].at):'Noch nie exportiert'}</span>${unsent?'<span class="sw">Änderungen hier nicht exportiert</span>':''}</button>
+ return`<div class="syncrow"><button class="syncbar ${unsent?'warnb':''}" data-act="settings"><span><span class="sdot" style="display:inline-block;margin-right:7px;vertical-align:1px"></span>${unsent?'<span class="sw">Nicht gesichert</span>':c.length?'Gesichert: <b>'+esc(c[0].from)+'</b> · '+relTime(c[0].at):'Noch nie gesichert'}</span></button>
  <div class="syncbtns"><button class="minibtn ${unsent?'hot':''}" data-act="export">${I.up}Sichern</button><button class="minibtn" data-act="import">${I.down}Holen</button></div></div>`;
 }
 function renderWelcome(){
@@ -747,10 +763,10 @@ function ringHero(o){ // Ring im Stil Creme: was vom Girogeld des Monats weg ist
  const R=92,U=2*Math.PI*R,rein=Math.max(0,o.giroRein),weg=rein?Math.min(1,Math.max(0,o.giroRaus/rein)):0,bl=rein?1-weg:0,gap=weg>.03&&bl>.03?16/U:0;
  const bogen=(von,len,c)=>len>0?`<circle cx="104" cy="104" r="${R}" fill="none" stroke="${c}" stroke-width="13" ${len>.999?'':`stroke-linecap="round" stroke-dasharray="${Math.max(.1,(len-gap)*U)} ${U}" stroke-dashoffset="${-(von+gap/2)*U}"`}/>`:'';
  const t=eur(o.giroUebrig);
- return`<div class="hero"><div class="ringbox"><svg viewBox="0 0 208 208" aria-hidden="true"><g transform="rotate(-90 104 104)"><circle cx="104" cy="104" r="${R}" fill="none" stroke="var(--ring-leer)" stroke-width="13"/>${bogen(0,bl,'var(--ring-bleibt)')}${bogen(bl,weg,'var(--ring-weg)')}</g></svg>
+ return`<div class="hero ringhero"><div class="ringbox"><svg viewBox="0 0 208 208" aria-hidden="true"><g transform="rotate(-90 104 104)"><circle cx="104" cy="104" r="${R}" fill="none" stroke="var(--ring-leer)" stroke-width="13"/>${bogen(0,bl,'var(--ring-bleibt)')}${bogen(bl,weg,'var(--ring-weg)')}</g></svg>
  <div class="mid"><div class="rk">Giro übrig</div><div class="rv ${t.length>9?'lang':''} ${o.giroUebrig<0?'neg':''}">${t}</div><div class="rs">${MONATE[+ui.month.slice(5)-1]}</div></div></div>
  <div class="ring2"><div><i style="background:var(--ring-weg)"></i><b>${eur(o.giroRaus)}</b><span>Raus</span></div><div><i style="background:linear-gradient(90deg,var(--ring-weg) 50%,var(--ring-bleibt) 50%)"></i><b>${eur(o.giroRein)}</b><span>Rein</span></div></div>
- <div class="ringsum"><span>Sparkonto <b>${eur(o.sparStand)}</b></span><span>Gesamt <b>${eur(o.gesamt)}</b></span></div></div>`}
+ <div class="ringsum"><span>Gesamt ohne Bar</span><b>${eur(o.gesamt)}</b></div></div>`}
 function viewHome(){
  const o=overview(ui.month),w=workMonth(ui.month);
  const undated=db.entries.filter(e=>!e.date).length;
@@ -763,15 +779,18 @@ function viewHome(){
  if(stil()==='creme')h+=ringHero(o);
  else h+=`<div class="hero"><div class="k">Gesamt (ohne Bar)</div><div class="v">${eur(o.gesamt)}</div>
  <div class="row"><span>Giro übrig <b>${eur(o.giroUebrig)}</b></span><span>Sparkonto <b>${eur(o.sparStand)}</b></span></div></div>`;
- h+=`<div class="grid2">
+ const barK=`<div class="card acct"><div class="name"><span class="dot" style="background:#d9822b"></span>Bar</div>
+  <div class="big ${o.barStand<0?'neg':''}">${eur(o.barStand)}</div>
+  <div class="mini"><span>Rein</span><span>${eur(o.barRein)}</span></div><div class="mini"><span>Raus</span><span>${eur(o.barRaus)}</span></div></div>`;
+ if(stil()==='creme')h+=`<div class="grid2">${barK}<div class="card acct"><div class="name"><span class="dot" style="background:var(--accent)"></span>Sparkonto</div>
+  <div class="big">${eur(o.sparStand)}</div><div class="mini"><span>Diesen Monat</span></div><div class="mini"><span class="${o.sparRein<0?'neg':'pos'}">${o.sparRein<0?'− ':'+ '}${eur(Math.abs(o.sparRein))}</span></div></div></div>`;
+ else{h+=`<div class="grid2">
  <div class="card acct"><div class="name"><span class="dot" style="background:#3b7dd8"></span>Girokonto</div>
   <div class="big ${o.giroUebrig<0?'neg':''}">${eur(o.giroUebrig)}</div>
   <div class="mini"><span>Rein</span><span>${eur(o.giroRein)}</span></div><div class="mini"><span>Raus</span><span>${eur(o.giroRaus)}</span></div></div>
- <div class="card acct"><div class="name"><span class="dot" style="background:#d9822b"></span>Bar</div>
-  <div class="big ${o.barStand<0?'neg':''}">${eur(o.barStand)}</div>
-  <div class="mini"><span>Rein</span><span>${eur(o.barRein)}</span></div><div class="mini"><span>Raus</span><span>${eur(o.barRaus)}</span></div></div></div>`;
+ ${barK}</div>`;
  h+=`<div class="card acct"><div class="name"><span class="dot" style="background:var(--accent)"></span>Sparkonto${o.usePots?'<span class="note" style="margin:0 0 0 auto;font-weight:500">Summe deiner Töpfe</span>':''}</div>
-  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 10px"><div class="big">${eur(o.sparStand)}</div><div class="${o.sparRein<0?'neg':'pos'}" style="font-weight:650;white-space:nowrap">${o.sparRein<0?'− ':'+ '}${eur(Math.abs(o.sparRein))} diesen Monat</div></div></div>`;
+  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 10px"><div class="big">${eur(o.sparStand)}</div><div class="${o.sparRein<0?'neg':'pos'}" style="font-weight:650;white-space:nowrap">${o.sparRein<0?'− ':'+ '}${eur(Math.abs(o.sparRein))} diesen Monat</div></div></div>`;}
  const max=Math.max(...o.cats.map(c=>c.v),1);
  h+=`<button class="btn sec" data-act="closing" data-k="${ui.month}" style="margin-bottom:12px">Monatsabschluss ${MONATE[+ui.month.slice(5)-1]} ansehen</button>`;
  h+=`</div><div>`;
@@ -920,9 +939,10 @@ function recOpen(k){return recs().filter(r=>!db.entries.some(e=>e.recId===r.id&&
 function recDate(r,k){const[y,m]=k.split('-').map(Number);const dim=new Date(y,m,0).getDate();return k+'-'+String(Math.min(r.tag||1,dim)).padStart(2,'0')}
 function viewEntries(){
  const open=recOpen(ui.month);
- let h=`<div class="etools"><div class="search">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="q" type="search" placeholder="Alle Einträge durchsuchen" value="${esc(ui.q||'')}" autocomplete="off"></div>
-  <button class="minibtn" data-act="paste">Einfügen</button><button class="minibtn" data-act="rec-manage">Wiederkehrend${open.length?' ('+open.length+')':''}</button></div>`;
- if(open.length&&!ui.q)h+=`<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><div style="font-weight:650">${open.length} wiederkehrende${open.length===1?'r':''} Eintr${open.length===1?'ag':'äge'} offen</div><div class="note" style="margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${open.map(r=>esc(r.was)+' '+eur(r.betrag)).join(' · ')}</div></div><button class="btn" style="width:auto;padding:10px 16px" data-act="rec-add">Eintragen</button></div>`;
+ const lupe=svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),suche=ui.sOpen||ui.q;
+ let h=suche?`<div class="etools"><div class="search">${lupe}<input id="q" type="search" placeholder="Alle Einträge durchsuchen" value="${esc(ui.q||'')}" autocomplete="off"></div><button class="minibtn" data-act="esearch-zu">Fertig</button></div>`
+ :`<div class="etools eine"><button class="minibtn lupe" data-act="esearch" aria-label="Alle Einträge durchsuchen">${lupe}</button><button class="minibtn" data-act="paste">Einfügen</button><button class="minibtn" data-act="rec-manage">Wiederkehrend</button></div>`;
+ if(open.length&&!ui.q)h+=`<div class="offen"><span><b>${open.length} offen:</b> ${open.map(r=>esc(r.was)+' '+eur(r.betrag)).join(' · ')}</span><button class="minibtn" data-act="rec-add">Eintragen</button></div>`;
  return h+`<div id="entres">${entriesBody()}</div>`;
 }
 function entriesBody(){
@@ -939,14 +959,9 @@ function entriesBody(){
  const start=bud.monatsgeld+bud.sonstiges+bud.taschengeld-bc.fix;
  const gRein=es.ecRein+es.ein+es.gIn,gRaus=es.ecRaus+es.aus+es.gOut,uebrig=start+gRein-gRaus;
  const pct=Math.max(0,Math.min(100,(start+gRein)>0?uebrig/(start+gRein)*100:0));
- let h=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">Girokonto ${MONATE[+ui.month.slice(5)-1]}</h3>${bud.exists?'':'<span class="note" style="margin:0">kein Budget</span>'}</div>
-  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span style="color:var(--ink2)">Noch übrig</span><span class="${uebrig<0?'neg':''}" style="font-size:30px;font-weight:750;letter-spacing:-.02em">${eur(uebrig)}</span></div>
-  <div class="prog"><div style="width:${pct}%;${uebrig<0?'background:var(--red)':''}"></div></div>
-  <div class="stats" style="margin-top:10px">
-   <div class="stat"><div class="k">Monatsanfang</div><div class="v">${eur(start)}</div></div>
-   <div class="stat"><div class="k">+ Rein</div><div class="v pos">${eur(gRein)}</div></div>
-   <div class="stat"><div class="k">− Raus</div><div class="v">${eur(gRaus)}</div></div></div>
-  </div>`;
+ let h=`<div class="hero"><div class="k">Noch übrig auf dem Giro${bud.exists?'':' (kein Budget)'}</div><div class="v ${uebrig<0?'neg':''}">${eur(uebrig)}</div>
+  <div class="prog"><div style="width:${pct}%"></div></div>
+  <div class="row"><span>Monatsanfang <b>${eur(start)}</b></span><span>Rein <b>${eur(gRein)}</b></span><span>Raus <b>${eur(gRaus)}</b></span></div></div>`;
  if(undated.length)h+=`<div class="dayhdr" id="undated" style="color:var(--amber)">Ohne Datum (zählen nirgends mit)</div><div class="list">${undated.map(entryRow).join('')}</div>`;
  if(!mon.length)return h+`<div class="empty">${I.list}<div>Keine Einträge in diesem Monat.<br>Tippe auf + für eine Ausgabe.</div></div>`;
  const groups={};mon.forEach(e=>(groups[e.date]=groups[e.date]||[]).push(e));
@@ -1292,7 +1307,7 @@ function settingsSheet(){
   <div class="gt">Einträge und Töpfe</div><div class="btnrow" style="margin-bottom:4px"><button class="btn sec" data-act="cats">Kategorien</button><button class="btn sec" data-act="pots">Töpfe</button></div>
   ${lsGet(BACKUP)?'<button class="btn sec" data-act="undo-import" style="margin-bottom:10px">Stand vor dem letzten Import wiederherstellen</button>':''}
   <button class="btn danger" data-act="wipe">Alle Daten auf diesem Gerät löschen</button>
-  <p class="note" style="text-align:center;margin-top:14px">Deine Daten liegen nur in diesem Browser auf diesem Gerät.</p>`,
+  <p class="note" style="text-align:center;margin-top:14px">Deine Daten liegen nur in diesem Browser auf diesem Gerät.<br>Version ${VERSION}</p>`,
  ()=>{st.stundenlohn=pn(v('st-lohn'));st.zuschlag=pn(v('st-zu'))/100;st.startLabel=v('st-label').trim();st.samstagAb=v('st-sa')||'13:00';st.startBar=pn(v('st-bar'));st.startSpar=pn(v('st-spar'));
   ['taschengeld','monatsgeld','familiensteuer','claude','icloud','zero'].forEach(x=>vo[x]=pn(v('vo-'+x)));save();toast('Gespeichert');return true},{cancel:'Schließen'});
  wireColor(sel,'tc',x=>{st.theme='eigen';st.themeColor=x;save();applyTheme();updThemeChips()});
@@ -1642,6 +1657,8 @@ document.addEventListener('click',async ev=>{
   case'pots':potsSheet();break;
   case'paste':pasteSheet();break;
   case'gsearch':searchSheet();break;
+  case'esearch':ui.sOpen=true;render();document.getElementById('q')?.focus();break;
+  case'esearch-zu':ui.sOpen=false;ui.q='';render();break;
   case'gs-budget':closeSheet(true);ui.month=t.dataset.k;ui.tab='budget';saveUi();render();break;
   case'gs-cat':closeSheet(true);ui.tab='entries';ui.q=t.dataset.name;saveUi();render();break;
   case'closing':closingSheet(t.dataset.k);break;
@@ -1694,7 +1711,13 @@ document.addEventListener('click',async ev=>{
 });
 migrateBudget();if(db)lsSet(KEY,JSON.stringify(db));
 render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ // Beim Zurückkehren in die App nach Updates schauen und neu laden, aber nie während ein Formular offen ist oder getippt wird
+ let alt=!!navigator.serviceWorker.controller,neu=false;
+ const laden=()=>{if(neu&&!sheetEl&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){neu=false;location.reload()}};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(alt)neu=true;alt=true;laden()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){laden();reg.update().catch(()=>{})}})).catch(()=>{});
+ setInterval(laden,3000)}
 </script>
 </body>
 </html>
