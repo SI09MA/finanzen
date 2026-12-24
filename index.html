@@ -345,13 +345,16 @@ nav.tabs button.on{color:var(--accent)}
  .sheet.wide .bcols .bchk .gt{margin-top:4px}
 }
 /* ---------- Stil "Creme": warmes Creme, Serifen, schwarze Knöpfe, Ring. Pro Gerät umschaltbar ---------- */
+@font-face{font-family:Newsreader;src:url(newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+html.creme body{font-family:Figtree,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+html.creme .notebox{font-family:inherit}
 html.creme{--bg:#fcf7f3;--card:#ffffff;--card2:#f8f2ec;--ink:#1c1b19;--ink2:#5f5a55;--ink3:#77716b;--line:#efe7df;--knopf:#1c1b19;--knopftext:#fff;
-  --ring-weg:#f0a935;--ring-bleibt:#6a9c86;--ring-leer:#efe7df;--shadow:0 1px 2px rgba(70,50,30,.05),0 3px 12px rgba(70,50,30,.04);--tab:rgba(255,252,249,.9);--serif:ui-serif,"New York",Georgia,"Times New Roman",serif}
+  --ring-weg:color-mix(in srgb,var(--accent) 30%,#fff);--ring-bleibt:color-mix(in srgb,var(--accent) 72%,#fff);--ring-leer:#efe7df;--shadow:0 1px 2px rgba(70,50,30,.05),0 3px 12px rgba(70,50,30,.04);--tab:rgba(255,252,249,.9);--serif:Newsreader,ui-serif,"New York",Georgia,"Times New Roman",serif}
 @media (prefers-color-scheme: dark){html.creme{--bg:#171513;--card:#211e1b;--card2:#2a2623;--ink:#f5efe9;--ink2:#bdb4ab;--ink3:#978e85;--line:#352f2a;--knopf:#f5efe9;--knopftext:#1c1b19;
-  --ring-weg:#e6a640;--ring-bleibt:#7fb59d;--ring-leer:#352f2a;--shadow:none;--tab:rgba(33,30,27,.9)}}
-html.creme :is(header.top h1,.navhead span,.sheet .sh h2,.welcome h2,.acct .big,.stat .v,.kpi .v,.scard .st,.bigamt input,.ntitle){font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
-html.creme .bigamt input{font-weight:500}
-html.creme header.top h1{font-size:34px;line-height:1.15}
+  --ring-weg:color-mix(in srgb,var(--accent) 38%,#211e1b);--ring-bleibt:var(--accent);--ring-leer:#352f2a;--shadow:none;--tab:rgba(33,30,27,.9)}}
+html.creme :is(header.top h1,.navhead span,.sheet .sh h2,.welcome h2,.acct .big,.stat .v,.kpi .v,.scard .st,.bigamt input,.ntitle){font-family:var(--serif);font-weight:400;letter-spacing:-.035em}
+html.creme header.top h1{font-size:36px;line-height:1.15;margin-top:6px}
 html.creme .datum{font-size:14px;color:var(--ink2)}
 html.creme :is(.card,.list,.kpi,.scard,.grp,.abd){border:1px solid var(--line)}
 html.creme .card{border-radius:22px}
@@ -361,20 +364,20 @@ html.creme .btn.sec{background:var(--card);border:1px solid var(--line)}
 html.creme .fab{background:var(--knopf);color:var(--knopftext);box-shadow:0 6px 20px rgba(0,0,0,.22)}
 html.creme .hero{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
 html.creme .hero .k{color:var(--ink2);opacity:1}
-html.creme .hero .v{font-family:var(--serif);font-weight:500}
+html.creme .hero .v{font-family:var(--serif);font-weight:400;letter-spacing:-.035em}
 html.creme .hero .row{color:var(--ink2);opacity:1}
 html.creme .hero .row b{color:var(--ink)}
 .ringbox{position:relative;width:208px;height:208px;margin:4px auto 16px}
 .ringbox svg{width:100%;height:100%;display:block}
 .ringbox .mid{position:absolute;inset:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .ringbox .rk{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
-.ringbox .rv{font-family:var(--serif);font-size:31px;letter-spacing:-.02em;line-height:1.25;white-space:nowrap}
-.ringbox .rv.lang{font-size:25px}
+.ringbox .rv{font-family:var(--serif);font-size:35px;letter-spacing:-.035em;line-height:1.25;white-space:nowrap}
+.ringbox .rv.lang{font-size:28px}
 .ringbox .rs{font-size:13px;color:var(--ink2)}
 .ring2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:12px;text-align:center}
 .ring2>div+div{border-left:1px solid var(--line)}
 .ring2 i{display:block;width:26px;height:4px;border-radius:2px;margin:0 auto 6px}
-.ring2 b{display:block;font-family:var(--serif);font-weight:500;font-size:20px}
+.ring2 b{display:block;font-family:var(--serif);font-weight:400;font-size:22px;letter-spacing:-.03em}
 .ring2 span{font-size:13px;color:var(--ink2)}
 .ringsum{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 .ringsum b{color:var(--ink);font-weight:650}

@@ -1,6 +1,6 @@
 // Version erhöhen, wenn index.html geändert wird
-const CACHE='finanzen-v45';
-const FILES=['./','index.html','manifest.json','icon-180.png','icon-512.png'];
+const CACHE='finanzen-v46';
+const FILES=['./','index.html','manifest.json','icon-180.png','icon-512.png','newsreader.woff2','figtree.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('finanzen-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // Erst Netz, am Browser-Zwischenspeicher vorbei (damit Updates sofort ankommen), ohne Netz aus dem Speicher
