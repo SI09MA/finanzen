@@ -431,7 +431,7 @@ function modusHtml(c){return[['auto','Automatisch'],['hell','Hell'],['dunkel','D
 document.addEventListener('click',e=>{const b=e.target.closest('[data-modus]');if(!b)return;try{localStorage.setItem(MODUS_KEY,b.dataset.modus)}catch(x){}applyModus();
  document.querySelectorAll('[data-modus]').forEach(x=>{const on=x.dataset.modus===modus();x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
 /* Stil: klassisch oder creme. Gilt wie der Modus nur fuer dieses Geraet */
-const VERSION=49;
+const VERSION=50;
 const STIL_KEY='finanzen-stil';
 function stil(){try{return localStorage.getItem(STIL_KEY)==='creme'?'creme':'klassisch'}catch(e){return'klassisch'}}
 function applyStil(){const c=stil()==='creme';document.documentElement.classList.toggle('creme',c);
@@ -687,6 +687,7 @@ function autoPot(key,re){const st=db.settings;let p=st[key]&&potOf(st[key]);if(!
 function leerPot(){return autoPot('leerPot',/monthly\s*save|monatssparen/i)}
 function sparPot(){return autoPot('sparPot',/^sparen$/i)}
 function pufferPot(){return autoPot('pufferPot',/giro\s*-?\s*puffer/i)}
+function auTopf(){return autoPot('auPot',/(^|\s)au($|\s)/i)}
 function migrateBudget(){if(!db||!pots().length)return;const lp=leerPot(),sp=sparPot();
  Object.keys(db.budget||{}).forEach(m=>{const b=db.budget[m],neu=m>='2026-12'; // davor steckt das Geld schon in den Startbeträgen der Töpfe
   if(+b.sparen){const id=potOf(b.sparenTopf)?b.sparenTopf:neu&&sp?sp.id:'';if(id){b.pots=b.pots||{};b.pots[id]=Math.round(((+b.pots[id]||0)+ +b.sparen)*100)/100;b.sparen=0;b.sparenTopf=''}}
@@ -925,6 +926,7 @@ function viewBudget(){
  h+=`<div class="hero"><div class="k">${esc(aus)}</div><div class="v">${eur(b.gehalt)}</div>
   <div class="row"><span>Laut Arbeitszeit <b>${eur(prevPay)}</b></span>${b.gehalt?`<span>Aufgerundet <b>${b.gehalt-prevPay>=0?'+ ':'− '}${eur(Math.abs(b.gehalt-prevPay))}</b></span>`:''}<span>+ Taschengeld <b>${eur(b.taschengeld)}</b></span></div></div>`;
  h+=`<div class="bstat">${c.probe===null?'<span class="chip ok" style="background:var(--card2);color:var(--ink2)">Noch kein Gehalt eingetragen</span>':Math.abs(c.probe)<0.005?'<span class="chip ok">✓ Alles verteilt</span>':`<span class="chip bad">${c.probe>0?'Noch '+eur(c.probe)+' nicht verteilt':eur(-c.probe)+' zu viel verteilt'}</span>`}<button class="minibtn" data-act="edit-budget">Bearbeiten</button></div>`;
+ if(b.au)h+=`<button class="warn" data-act="au-topf">${I.alert}<span><b>Au steht hier noch als Bargeld</b><br>Tippen, um ${eur(b.au)} in den Spartopf zu verschieben.</span></button>`;
  h+=`<button class="card" data-act="checklist" style="display:block;width:100%;text-align:left">
   <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">Checkliste ${MONATE[+ui.month.slice(5)-1]}</h3><span style="font-weight:650;color:var(--accent)">${nDone} von ${cl.length}</span></div>
   <div class="prog"><div style="width:${nDone/cl.length*100}%"></div></div>
@@ -1333,6 +1335,15 @@ function updThemeChips(){const box=sheetEl&&sheetEl.querySelector('#themes');if(
 
 
 function readPots(){const o={};pots().forEach(p=>{const i=sheetEl&&sheetEl.querySelector('#bp-'+p.id);const x=i?pn(i.value):0;if(x)o[p.id]=x});return o}
+function auSheet(k){ // Au lag früher bar, jetzt im Spartopf. Fragt nach dem Stand, damit nichts doppelt zählt
+ const au=B(k).au,p=auTopf(),nowK=monthKey(new Date()),st=p?potBalance(p.id,k>nowK?k:nowK):0;
+ openSheet('Au in den Spartopf',p?`<p style="margin:4px 4px 6px">Wie viel liegt bei der Sparkasse gerade im Topf „${esc(p.name)}“?</p><p class="note" style="margin:0 4px 16px">Die App fragt nach, damit die ${eur(au)} nicht doppelt zählen.</p>
+  <button class="btn sec" data-act="au-ok" data-k="${k}" data-drin="1" style="margin-bottom:10px">${eur(st)} (${eur(au)} sind schon drin)</button><button class="btn sec" data-act="au-ok" data-k="${k}">${eur(st+au)} (${eur(au)} fehlen in der App)</button>`
+  :`<p style="margin:4px 4px 16px">Es gibt noch keinen Topf „Au“. Die App legt ihn an und bucht ${eur(au)} hinein.</p><button class="btn" data-act="au-ok" data-k="${k}">Topf anlegen und verschieben</button>`,null)}
+function auVerschieben(k,drin){const b=db.budget[k],au=+b.au||0;let p=auTopf();if(!au)return;
+ if(!p){p={id:uid(),name:'Au',c:CAT_COLORS[(pots().length*7+3)%CAT_COLORS.length],i:'Sparschwein',start:0};pots().push(p)}
+ b.pots=b.pots||{};b.pots[p.id]=Math.round(((+b.pots[p.id]||0)+au)*100)/100;b.au=0;
+ if(drin)p.start=Math.round(((+p.start||0)-au)*100)/100;save()}
 function defaultGehaltAus(k){return 'Gehalt AW '+MONATE[+shiftMonth(k,-1).slice(5)-1]}
 function doneOf(k){return (db.budget[k]&&db.budget[k].done)||[]}
 function zielList(n){ // alle Überweisungen Giro → Töpfe: erst Töpfe, dann Wünsche (mit Zieltopf)
@@ -1682,6 +1693,8 @@ document.addEventListener('click',async ev=>{
   case'goto-notes':ui.tab='notes';saveUi();render();window.scrollTo(0,0);break;
   case'del-asset':{const id=t.dataset.id,x=assetOf(id);if(x&&await ask('Anlage löschen?',`„${esc(x.name)}“ mit allen Käufen und der Notiz wird gelöscht.`,'Löschen',true)){db.assets=assets().filter(y=>y.id!==id);save();render();toast('Gelöscht')}break}
   case'del-note':{const id=t.dataset.id,x=notes().find(y=>y.id===id);if(x&&await ask('Notiz löschen?',`„${esc(x.title||'Ohne Titel')}“ wird gelöscht. Das kann nicht rückgängig gemacht werden.`,'Löschen',true)){db.notes=notes().filter(y=>y.id!==id);save();render();toast('Gelöscht')}break}
+  case'au-topf':auSheet(ui.month);break;
+  case'au-ok':auVerschieben(t.dataset.k,!!t.dataset.drin);closeSheet();render();toast('Au ist jetzt im Spartopf');break;
   case'edit-pot':potEditSheet(t.dataset.id);break;
   case'del-pot':{const id=t.dataset.id,p=potOf(id),st=potBalance(id,'9999-12');if(await ask('Topf löschen?',`${Math.abs(st)>=.005?`<b style="color:var(--red)">In „${esc(p.name)}“ liegen noch ${eur(st)}.</b> Sie fehlen danach im Sparkonto. Buch sie besser vorher in einen anderen Topf um.<br><br>`:''}„${esc(p.name)}“ wird gelöscht. Umbuchungen und Budget-Beträge dazu bleiben gespeichert, zählen aber zu keinem Topf mehr.`,'Löschen',true)){db.settings.pots=pots().filter(x=>x.id!==id);save();render();toast('Gelöscht')}break}
   case'edit-cat':catEditSheet(t.dataset.name);break;
