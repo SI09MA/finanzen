@@ -358,9 +358,9 @@ nav.tabs button.on{color:var(--accent)}
 html.creme body{font-family:Figtree,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 html.creme .notebox{font-family:inherit}
 html.creme{--bg:#fcf7f3;--card:#ffffff;--card2:#f8f2ec;--ink:#1c1b19;--ink2:#5f5a55;--ink3:#77716b;--line:#efe7df;--knopf:#1c1b19;--knopftext:#fff;
-  --ring-weg:color-mix(in srgb,var(--accent) 30%,#fff);--ring-bleibt:color-mix(in srgb,var(--accent) 72%,#fff);--ring-leer:#efe7df;--shadow:0 1px 2px rgba(70,50,30,.05),0 3px 12px rgba(70,50,30,.04);--tab:rgba(255,252,249,.9);--serif:Newsreader,ui-serif,"New York",Georgia,"Times New Roman",serif}
+  --ring-bleibt:color-mix(in srgb,var(--accent) 72%,#fff);--ring-leer:#ede4db;--shadow:0 1px 2px rgba(70,50,30,.05),0 3px 12px rgba(70,50,30,.04);--tab:rgba(255,252,249,.9);--serif:Newsreader,ui-serif,"New York",Georgia,"Times New Roman",serif}
 @media (prefers-color-scheme: dark){html.creme{--bg:#171513;--card:#211e1b;--card2:#2a2623;--ink:#f5efe9;--ink2:#bdb4ab;--ink3:#978e85;--line:#352f2a;--knopf:#f5efe9;--knopftext:#1c1b19;
-  --ring-weg:color-mix(in srgb,var(--accent) 38%,#211e1b);--ring-bleibt:var(--accent);--ring-leer:#352f2a;--shadow:none;--tab:rgba(33,30,27,.9)}}
+  --ring-bleibt:var(--accent);--ring-leer:#352f2a;--shadow:none;--tab:rgba(33,30,27,.9)}}
 html.creme :is(header.top h1,.navhead span,.sheet .sh h2,.welcome h2,.acct .big,.stat .v,.kpi .v,.scard .st,.bigamt input,.ntitle){font-family:var(--serif);font-weight:400;letter-spacing:-.035em}
 html.creme .syncrow{margin-bottom:12px}
 html.creme .monthbar{margin-top:0}
@@ -391,11 +391,21 @@ html.creme .hero .prog div{background:var(--accent)}
 .ringbox .rs{font-size:13px;color:var(--ink2)}
 .ring2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:12px;text-align:center}
 .ring2>div+div{border-left:1px solid var(--line)}
-.ring2 i{display:block;width:26px;height:4px;border-radius:2px;margin:0 auto 6px}
 .ring2 b{display:block;font-family:var(--serif);font-weight:400;font-size:22px;letter-spacing:-.03em}
 .ring2 span{font-size:13px;color:var(--ink2)}
 .ringsum{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 .ringsum b{color:var(--ink);font-weight:650}
+.ringhero.klein{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 18px;padding:16px;max-width:560px}
+.klein .ringbox{width:168px;height:168px;margin:0;grid-row:1 / 3}
+.klein .ringbox .mid{inset:18px}
+.klein .rk{font-size:10px}
+.klein .rv{font-size:28px}.klein .rv.lang{font-size:22px}
+.klein .rs{font-size:12px}
+.klein .ring2{display:block;border:0;padding:0;text-align:left;align-self:end}
+.klein .ring2>div{display:flex;flex-direction:column-reverse;margin-bottom:8px}
+.klein .ring2>div+div{border:0}
+.klein .ring2:last-child{align-self:center;grid-row:1 / 3}
+.klein .ringsum{margin:0;padding-top:8px;align-self:start;font-size:13px}
 </style>
 <script>
 /* Erscheinungsbild: automatisch, hell oder dunkel. Gilt nur fuer dieses Geraet, wird nicht mit gesichert */
@@ -412,7 +422,7 @@ function modusHtml(c){return[['auto','Automatisch'],['hell','Hell'],['dunkel','D
 document.addEventListener('click',e=>{const b=e.target.closest('[data-modus]');if(!b)return;try{localStorage.setItem(MODUS_KEY,b.dataset.modus)}catch(x){}applyModus();
  document.querySelectorAll('[data-modus]').forEach(x=>{const on=x.dataset.modus===modus();x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
 /* Stil: klassisch oder creme. Gilt wie der Modus nur fuer dieses Geraet */
-const VERSION=47;
+const VERSION=48;
 const STIL_KEY='finanzen-stil';
 function stil(){try{return localStorage.getItem(STIL_KEY)==='creme'?'creme':'klassisch'}catch(e){return'klassisch'}}
 function applyStil(){const c=stil()==='creme';document.documentElement.classList.toggle('creme',c);
@@ -759,14 +769,13 @@ function renderWelcome(){
 }
 
 /* ---------- Ansicht: Übersicht ---------- */
-function ringHero(o){ // Ring im Stil Creme: was vom Girogeld des Monats weg ist und was bleibt
- const R=92,U=2*Math.PI*R,rein=Math.max(0,o.giroRein),weg=rein?Math.min(1,Math.max(0,o.giroRaus/rein)):0,bl=rein?1-weg:0,gap=weg>.03&&bl>.03?16/U:0;
- const bogen=(von,len,c)=>len>0?`<circle cx="104" cy="104" r="${R}" fill="none" stroke="${c}" stroke-width="13" ${len>.999?'':`stroke-linecap="round" stroke-dasharray="${Math.max(.1,(len-gap)*U)} ${U}" stroke-dashoffset="${-(von+gap/2)*U}"`}/>`:'';
- const t=eur(o.giroUebrig);
- return`<div class="hero ringhero"><div class="ringbox"><svg viewBox="0 0 208 208" aria-hidden="true"><g transform="rotate(-90 104 104)"><circle cx="104" cy="104" r="${R}" fill="none" stroke="var(--ring-leer)" stroke-width="13"/>${bogen(0,bl,'var(--ring-bleibt)')}${bogen(bl,weg,'var(--ring-weg)')}</g></svg>
- <div class="mid"><div class="rk">Giro übrig</div><div class="rv ${t.length>9?'lang':''} ${o.giroUebrig<0?'neg':''}">${t}</div><div class="rs">${MONATE[+ui.month.slice(5)-1]}</div></div></div>
- <div class="ring2"><div><i style="background:var(--ring-weg)"></i><b>${eur(o.giroRaus)}</b><span>Raus</span></div><div><i style="background:linear-gradient(90deg,var(--ring-weg) 50%,var(--ring-bleibt) 50%)"></i><b>${eur(o.giroRein)}</b><span>Rein</span></div></div>
- <div class="ringsum"><span>Gesamt ohne Bar</span><b>${eur(o.gesamt)}</b></div></div>`}
+function ringHero(o,fuss,klein){ // Ring im Stil Creme: voller Kreis = alles, was im Monat aufs Giro kam, gefüllt = was davon noch da ist
+ const R=92,U=2*Math.PI*R,rein=Math.max(0,o.giroRein),teil=rein?Math.max(0,Math.min(1,o.giroUebrig/rein)):0,t=eur(o.giroUebrig);
+ const unter=o.giroUebrig<0?'überzogen':rein?Math.round(teil*100)+' % von '+eur0(rein):'noch nichts drauf';
+ return`<div class="hero ringhero ${klein?'klein':''}"><div class="ringbox"><svg viewBox="0 0 208 208" aria-hidden="true"><g transform="rotate(-90 104 104)" fill="none" stroke-width="13"><circle cx="104" cy="104" r="${R}" stroke="var(--ring-leer)"/>${teil>0?`<circle class="voll" cx="104" cy="104" r="${R}" stroke="var(--ring-bleibt)" ${teil>.985?'':`stroke-linecap="round" stroke-dasharray="${teil*U} ${U}"`}/>`:''}</g></svg>
+ <div class="mid"><div class="rk">Giro übrig</div><div class="rv ${t.length>9?'lang':''} ${o.giroUebrig<0?'neg':''}">${t}</div><div class="rs">${unter}</div></div></div>
+ <div class="ring2"><div><b>${eur(o.giroRein)}</b><span>Rein</span></div><div><b>${eur(o.giroRaus)}</b><span>Raus</span></div></div>
+ ${fuss?`<div class="ringsum"><span>${fuss[0]}</span><b>${eur(fuss[1])}</b></div>`:''}</div>`}
 function viewHome(){
  const o=overview(ui.month),w=workMonth(ui.month);
  const undated=db.entries.filter(e=>!e.date).length;
@@ -776,7 +785,7 @@ function viewHome(){
  {const td=new Date(),nowK=monthKey(td),day=td.getDate(),dim=new Date(td.getFullYear(),td.getMonth()+1,0).getDate();
   const ck=day>=dim-3?nowK:day<=7?shiftMonth(nowK,-1):null;
   if(ck&&ui.month===nowK)h+=`<button class="warn" style="background:var(--accent-soft);color:var(--accent)" data-act="closing" data-k="${ck}">${I.dash}<span><b>Monatsabschluss ${MONATE[+ck.slice(5)-1]}</b><br>Schau dir an, wie der Monat gelaufen ist.</span></button>`;}
- if(stil()==='creme')h+=ringHero(o);
+ if(stil()==='creme')h+=ringHero(o,['Gesamt ohne Bar',o.gesamt]);
  else h+=`<div class="hero"><div class="k">Gesamt (ohne Bar)</div><div class="v">${eur(o.gesamt)}</div>
  <div class="row"><span>Giro übrig <b>${eur(o.giroUebrig)}</b></span><span>Sparkonto <b>${eur(o.sparStand)}</b></span></div></div>`;
  const barK=`<div class="card acct"><div class="name"><span class="dot" style="background:#d9822b"></span>Bar</div>
@@ -959,7 +968,7 @@ function entriesBody(){
  const start=bud.monatsgeld+bud.sonstiges+bud.taschengeld-bc.fix;
  const gRein=es.ecRein+es.ein+es.gIn,gRaus=es.ecRaus+es.aus+es.gOut,uebrig=start+gRein-gRaus;
  const pct=Math.max(0,Math.min(100,(start+gRein)>0?uebrig/(start+gRein)*100:0));
- let h=`<div class="hero"><div class="k">Noch übrig auf dem Giro${bud.exists?'':' (kein Budget)'}</div><div class="v ${uebrig<0?'neg':''}">${eur(uebrig)}</div>
+ let h=stil()==='creme'?ringHero(overview(ui.month),bc.fix?['Davon fest',bc.fix]:null,true):`<div class="hero"><div class="k">Noch übrig auf dem Giro${bud.exists?'':' (kein Budget)'}</div><div class="v ${uebrig<0?'neg':''}">${eur(uebrig)}</div>
   <div class="prog"><div style="width:${pct}%"></div></div>
   <div class="row"><span>Monatsanfang <b>${eur(start)}</b></span><span>Rein <b>${eur(gRein)}</b></span><span>Raus <b>${eur(gRaus)}</b></span></div></div>`;
  if(undated.length)h+=`<div class="dayhdr" id="undated" style="color:var(--amber)">Ohne Datum (zählen nirgends mit)</div><div class="list">${undated.map(entryRow).join('')}</div>`;
