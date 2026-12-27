@@ -29,6 +29,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 #menu button.on{background:var(--accent-soft);color:var(--accent)}
 #menu button:focus-visible{outline:2px solid var(--accent)}
 #menu button.kl{font-weight:500;min-height:44px;color:var(--ink2)}
+#menu p{margin:2px 12px 6px;font-size:14px;color:var(--ink2)}#menu .wo{display:flex;gap:2px;padding:0 6px 6px}#menu .wo button{flex:1;min-height:40px;padding:6px 2px;justify-content:center;font-size:14px;font-weight:600;color:var(--ink2)}#menu .wo button.on{color:var(--accent)}
 #menu hr{border:0;border-top:1px solid var(--line);margin:6px 12px}
 #menu i{width:8px;height:8px;border-radius:4px;background:#c98a2b;margin-left:auto}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
@@ -49,7 +50,7 @@ try{leistenfarbe(JSON.parse(localStorage.getItem('alltag-farbe'))||{})}catch(e){
 <script>
 'use strict';
 /* Hülle um Finanzen und Balance: beide laufen unverändert mit ihrem eigenen Speicher, hier gibt es nur Wechsel, Angleichen und gemeinsames Sichern */
-const VERSION=4,UIK='alltag-app';
+const VERSION=5,UIK='alltag-app';
 const APPS={finanzen:{n:'Finanzen',src:'../index.html',key:'finanzen-app-v1',datei:'Finanzen-Daten.json',ok:d=>d.app==='finanzen'&&Array.isArray(d.entries)},
  balance:{n:'Sport',src:'../../balance/index.html',key:'balance-v1',datei:'Balance-Daten.json',ok:d=>d.app==='balance'&&Array.isArray(d.trainings)}};
 const $=s=>document.querySelector(s),fr=n=>$('#f-'+n),win=n=>fr(n).contentWindow,ready={};
@@ -57,7 +58,7 @@ const roh=k=>{try{return localStorage.getItem(k)}catch(e){return null}},jget=k=>
 let app=roh(UIK)==='balance'?'balance':'finanzen',tt;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
 const svg=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I={menu:svg('<path d="M4 7h16M4 12h16M4 17h10"/>'),finanzen:svg('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.500h2"/>'),balance:svg('<path d="M3 12h4l3-7 4 14 3-7h4"/>'),up:svg('<path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/>'),down:svg('<path d="M12 4v11M8 11l4 4 4-4M4 15v5h16v-5"/>')};
+const I={menu:svg('<path d="M4 7h16M4 12h16M4 17h10"/>'),finanzen:svg('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.500h2"/>'),balance:svg('<path d="M3 12h4l3-7 4 14 3-7h4"/>'),seite:svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9 5v14"/>'),up:svg('<path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/>'),down:svg('<path d="M12 4v11M8 11l4 4 4-4M4 15v5h16v-5"/>')};
 /* ---------- Einheitlicher Look: Balance übernimmt Farben, Stil und Hell/Dunkel der Finanz-App ---------- */
 const CSS=`.syncrow,.sync,.offenpkt{display:none!important}
 header.top .iconbtn,.top .ib,.top .sich{width:36px;height:40px}.sich{position:relative;flex:none;display:grid;place-items:center;color:var(--ink2);background:none;border:0;padding:0;cursor:pointer;border-radius:20px}.sich:active{background:var(--line)}.sich svg{width:23px;height:23px}.sich i{position:absolute;top:6px;right:4px;width:9px;height:9px;border-radius:5px;background:#e08a2e;border:1.5px solid var(--bg);display:none}.sich.neu i{display:block}
@@ -66,7 +67,24 @@ header.top>div:not(:last-child){flex:1;min-width:0}
 .navhead .wahl{all:unset;box-sizing:border-box;cursor:pointer;display:flex!important;align-items:center;gap:8px;font-size:22px;font-weight:750;letter-spacing:-.01em;color:var(--ink,var(--text));width:auto!important;height:auto!important}
 .navhead .wahl svg{width:16px!important;height:16px!important}
 html.creme .navhead .wahl{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.035em}
-@media(min-width:760px){.umsch{display:none}}`;
+@media(max-width:759px){.lzu,.lauf{display:none!important}}
+@media(min-width:760px){
+ .umsch{display:none}html[data-leiste=links] .navhead{display:flex!important}
+ .navhead .lzu{margin-left:auto}.navhead .lzu,.lauf{flex:none!important;width:36px!important;height:36px!important;padding:0!important;place-items:center;justify-content:center!important;color:var(--ink2)!important;background:none;border:0;border-radius:10px;cursor:pointer}.navhead .lzu{display:grid!important}.lauf{display:none}.lzu svg,.lauf svg{width:21px!important;height:21px!important}
+ html:not([data-leiste=links]) .umsch{display:grid}html:not([data-leiste=links]) .navhead{display:none!important}html:not([data-leiste=links]) header.top .gsb{display:grid}
+ html:not([data-leiste=links]) :is(.app,header:not(.top)){margin-left:0!important}html:not([data-leiste=links]) header:not(.top)>.top,html:not([data-leiste=links]) main{margin-left:auto!important;margin-right:auto!important}
+ html[data-leiste=aus] nav{display:none!important}html[data-leiste=aus] .lauf{display:grid!important}
+ html:is([data-leiste=oben],[data-leiste=unten]) nav{left:0!important;right:0!important;width:auto!important;flex-direction:row!important;justify-content:center!important;border-right:0!important;gap:4px!important}
+ html:is([data-leiste=oben],[data-leiste=unten]) nav .in{flex-direction:row!important;width:auto!important;max-width:none!important;height:auto!important;gap:4px!important;justify-content:center}
+ html:is([data-leiste=oben],[data-leiste=unten]) nav a{margin:0!important}
+ html[data-leiste=oben] nav{top:0!important;bottom:auto!important;border-bottom:1px solid var(--line)!important;padding:calc(var(--si-top,0px) + 7px) 16px 7px!important}
+ html[data-leiste=oben] nav :is(button,a){padding:8px 11px!important;gap:7px!important;font-size:14px!important}html[data-leiste=oben] nav svg{width:19px!important;height:19px!important}
+ html[data-leiste=oben] .app{padding-top:calc(var(--si-top,0px) + 74px)!important}html[data-leiste=oben] header:not(.top){top:0!important;padding-top:calc(var(--si-top,0px) + 74px)!important}
+ @media(max-width:1099px){html[data-leiste=oben] nav{padding-left:8px!important;padding-right:8px!important}html[data-leiste=oben] nav.tabs svg{display:none!important}}
+ html[data-leiste=unten] nav{top:auto!important;bottom:0!important;border-top:1px solid var(--line)!important;padding:6px 12px calc(var(--si-bottom,0px) + 6px)!important}
+ html[data-leiste=unten] nav :is(button,a){flex-direction:column!important;gap:2px!important;font-size:12px!important;padding:5px 6px!important;width:92px!important;align-items:center!important;justify-content:center!important;background:none!important}html[data-leiste=unten] nav .i{height:24px!important}
+ html[data-leiste=unten] :is(.app,main){padding-bottom:calc(var(--si-bottom,0px) + 110px)!important}html[data-leiste=unten] :is(.fab,.toast){bottom:calc(var(--si-bottom,0px) + 92px)!important}
+}`;
 const BCSS=`.card,.item,.quick button{box-shadow:none!important}.daynav{background:none!important;box-shadow:none!important;padding:0!important}.daynav .ib{color:var(--ink2)!important}
 .item .ic{background:none!important;width:28px!important}.quick button span{background:none!important;height:30px!important}
 .minibtn{background:none!important;padding:7px 4px!important}.minibtn.hot{color:var(--warn)!important}
@@ -79,6 +97,11 @@ html.creme body{font-family:Figtree,system-ui,sans-serif}
 html.creme :is(.top h1,.hero .v,.navhead .wahl){font-family:Newsreader,Georgia,serif;font-weight:400!important;letter-spacing:-.035em}
 html.creme .top h1{font-size:36px}html.creme :is(.card,.item,.quick button){border:1px solid var(--line)}
 html.creme .hero{background:var(--accent-soft)!important;color:var(--text)!important}html.creme .btn{background:var(--text)!important;color:var(--bg)!important;border-radius:999px}`;
+/* ---------- Leiste auf iPad und Mac: links, oben, unten oder ausgeblendet. Gilt pro Gerät ---------- */
+const LK='alltag-leiste',ORT=[['links','Links'],['oben','Oben'],['unten','Unten']];
+let leiste=Object.assign({ort:'links',aus:false},(()=>{try{return JSON.parse(localStorage.getItem('alltag-leiste'))}catch(e){return null}})());
+function leisteSetzen(){for(const n in APPS)if(ready[n])win(n).document.documentElement.dataset.leiste=leiste.aus?'aus':leiste.ort}
+function leisteAendern(x){Object.assign(leiste,x);try{localStorage.setItem(LK,JSON.stringify(leiste))}catch(e){}leisteSetzen()}
 let zuletzt='';
 function angleichen(){if(!ready.finanzen)return;const w=win('finanzen'),h=w.document.documentElement,c=w.getComputedStyle(h),v=k=>c.getPropertyValue(k).trim();
  const cr=h.classList.contains('creme'),hell=w.getComputedStyle(h).colorScheme,md=w.modus(),dk=md==='dunkel'||(md==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -94,11 +117,11 @@ function angleichen(){if(!ready.finanzen)return;const w=win('finanzen'),h=w.docu
   hero:dk?w.themeOf().dh:F.accent,heroink:'#fff'};for(const k in M)r.style.setProperty('--'+k,M[k])}
 /* ---------- Einbetten ---------- */
 function kopf(n){const d=win(n).document,h=d.querySelector(n==='finanzen'?'header.top':'.top');
- if(h&&!h.querySelector('.umsch')){const b=d.createElement('button');b.className='umsch';b.type='button';b.innerHTML=I.menu;b.setAttribute('aria-label','Zwischen Finanzen und Sport wechseln');h.prepend(b)}
+ if(h&&!h.querySelector('.umsch')){const b=d.createElement('button');b.className='umsch';b.type='button';b.innerHTML=I.menu;b.setAttribute('aria-label','Zwischen Finanzen und Sport wechseln');h.prepend(b);const l=d.createElement('button');l.className='lauf';l.type='button';l.innerHTML=I.seite;l.title='Leiste einblenden';l.setAttribute('aria-label','Leiste einblenden');h.prepend(l)}
  const zr=h&&h.querySelector(n==='finanzen'?'[data-act=settings]':'[onclick*="formSettings"]');
  if(zr&&!h.querySelector('.sich'))for(const[a,l,i]of[['export','Sichern',I.up],['import','Holen',I.down]]){const b=d.createElement('button');b.className='sich';b.type='button';b.dataset.act=a;b.title=l;b.setAttribute('aria-label',l);b.innerHTML=i+(a==='export'?'<i></i>':'');zr.before(b)}
  punkt();
- const nh=d.querySelector('.navhead');if(nh&&!nh.querySelector('.wahl')){const b=d.createElement('button');b.className='wahl';b.type='button';b.innerHTML=APPS[n].n+svg('<path d="M6 9l6 6 6-6"/>');const s=nh.querySelector('span');if(s)s.replaceWith(b);else nh.replaceChildren(b)}
+ const nh=d.querySelector('.navhead');if(nh&&!nh.querySelector('.wahl')){const b=d.createElement('button');b.className='wahl';b.type='button';b.innerHTML=APPS[n].n+svg('<path d="M6 9l6 6 6-6"/>');const s=nh.querySelector('span');if(s)s.replaceWith(b);else nh.replaceChildren(b);nh.style.cssText='align-items:center;justify-content:flex-start';const z=d.createElement('button');z.className='lzu';z.type='button';z.innerHTML=I.seite;z.title='Leiste ausblenden';z.setAttribute('aria-label','Leiste ausblenden');nh.append(z)}
  if(n==='finanzen'&&!jget(APPS.finanzen.key)){const w=d.querySelector('.welcome');if(w&&!d.querySelector('.umsch')){const b=d.createElement('button');b.className='umsch';b.type='button';b.style.cssText='display:grid;position:absolute;left:16px;top:calc(var(--si-top,0px) + 14px)';b.innerHTML=I.menu;b.setAttribute('aria-label','Menü');w.parentNode.append(b)}}}
 function punkt(){const u=offen('finanzen')||offen('balance');for(const n in APPS)if(ready[n]){const b=win(n).document.querySelector('.sich[data-act=export]');if(b){b.classList.toggle('neu',u);b.setAttribute('aria-label',u?'Sichern, es gibt ungesicherte Änderungen':'Sichern')}}}
 function raender(w){const c=getComputedStyle($('#mass'));w.document.documentElement.style.setProperty('--si-top',c.paddingTop);w.document.documentElement.style.setProperty('--si-bottom',c.paddingBottom)}
@@ -110,8 +133,9 @@ function boot(n){const f=fr(n);f.addEventListener('load',()=>{const w=f.contentW
   const alt=w.render;w.render=()=>{alt();kopf(n);if(n==='finanzen')angleichen()};
   if(n==='balance'){const o=w.renderSync;w.renderSync=()=>{o();punkt()}}else{const o=w.save;w.save=()=>{o();punkt()}}
   if(n==='finanzen')for(const k of['applyModus','applyStil']){const o=w[k];w[k]=()=>{o();if(ready.finanzen)setTimeout(angleichen)}}
-  ready[n]=true;try{w.applyModus();w.render()}catch(e){}
+  ready[n]=true;leisteSetzen();try{w.applyModus();w.render()}catch(e){}
   d.addEventListener('click',e=>{const x=e.target.closest('[data-act=export],[data-act=import],[onclick*="exportData"],[onclick*="importFile"]');if(x){e.stopPropagation();e.preventDefault();/export/i.test(x.dataset.act||x.getAttribute('onclick'))?sichern():$('#file').click();return}
+   const lz=e.target.closest('.lzu,.lauf');if(lz){e.stopPropagation();e.preventDefault();leisteAendern({aus:lz.classList.contains('lzu')});return}
    const b=e.target.closest('.umsch,.wahl');if(b){e.stopPropagation();e.preventDefault();menue(b.getBoundingClientRect())}},true);
   angleichen();f.classList.add('ok')});
  f.src=APPS[n].src}
@@ -119,11 +143,11 @@ function zeigen(n){app=n;try{localStorage.setItem(UIK,n)}catch(e){}for(const k i
 /* ---------- Menü ---------- */
 const offen=n=>{const d=jget(APPS[n].key);if(!d||!d.updatedAt)return false;const s=d.sync||{};return d.updatedAt>[s.lastExport||'',s.syncedAt||''].sort().pop()};
 function menue(r){const m=$('#menu'),u=offen('finanzen')||offen('balance');
- m.innerHTML=Object.keys(APPS).map(k=>`<button role="menuitem" class="${k===app?'on':''}" data-app="${k}">${I[k]}${APPS[k].n}</button>`).join('')+`<hr><button role="menuitem" class="kl" data-tu="sichern">${I.up}Alles sichern${u?'<i title="Nicht gesichert"></i>':''}</button><button role="menuitem" class="kl" data-tu="holen">${I.down}Datei holen</button><button role="menuitem" class="kl" data-tu="einzeln">${I.up}Für die alten Apps sichern</button>`;
+ m.innerHTML=Object.keys(APPS).map(k=>`<button role="menuitem" class="${k===app?'on':''}" data-app="${k}">${I[k]}${APPS[k].n}</button>`).join('')+`<hr><button role="menuitem" class="kl" data-tu="sichern">${I.up}Alles sichern${u?'<i title="Nicht gesichert"></i>':''}</button><button role="menuitem" class="kl" data-tu="holen">${I.down}Datei holen</button><button role="menuitem" class="kl" data-tu="einzeln">${I.up}Für die alten Apps sichern</button>`+(innerWidth>=760?`<hr><p>Leiste</p><div class="wo">${ORT.map(([k,l])=>`<button data-ort="${k}" class="${!leiste.aus&&leiste.ort===k?'on':''}">${l}</button>`).join('')}<button data-ort="aus" class="${leiste.aus?'on':''}">Aus</button></div>`:'');
  m.style.left=Math.max(12,r.left)+'px';m.style.top=r.bottom+6+'px';document.body.classList.add('auf')}
 const zu=()=>document.body.classList.remove('auf');
 $('#aus').addEventListener('click',zu);addEventListener('keydown',e=>{if(e.key==='Escape')zu()});
-$('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zu();if(b.dataset.app)zeigen(b.dataset.app);else if(b.dataset.tu==='sichern')sichern();else if(b.dataset.tu==='einzeln')sichern(true);else $('#file').click()});
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zu();if(b.dataset.ort)leisteAendern(b.dataset.ort==='aus'?{aus:true}:{ort:b.dataset.ort,aus:false});else if(b.dataset.app)zeigen(b.dataset.app);else if(b.dataset.tu==='sichern')sichern();else if(b.dataset.tu==='einzeln')sichern(true);else $('#file').click()});
 /* ---------- Sichern: eine Datei für alles. einzeln=true schreibt die zwei Dateien, die die alten Apps lesen ---------- */
 const DATEI='Balance-Sicherung.json';
 async function sichern(einzeln){const at=new Date().toISOString(),G=win('finanzen').deviceName(),L=[];
