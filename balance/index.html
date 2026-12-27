@@ -53,7 +53,7 @@ try{leistenfarbe(JSON.parse(localStorage.getItem('alltag-farbe'))||{})}catch(e){
 <script>
 'use strict';
 /* Hülle um Finanzen und Balance: beide laufen unverändert mit ihrem eigenen Speicher, hier gibt es nur Wechsel, Angleichen und gemeinsames Sichern */
-const VERSION=7,UIK='alltag-app';
+const VERSION=8,UIK='alltag-app';
 const APPS={finanzen:{n:'Finanzen',src:'../index.html',key:'finanzen-app-v1',datei:'Finanzen-Daten.json',ok:d=>d.app==='finanzen'&&Array.isArray(d.entries)},
  balance:{n:'Sport',src:'../../balance/index.html',key:'balance-v1',datei:'Balance-Daten.json',ok:d=>d.app==='balance'&&Array.isArray(d.trainings)}};
 const $=s=>document.querySelector(s),fr=n=>$('#f-'+n),win=n=>fr(n).contentWindow,ready={};
@@ -66,30 +66,66 @@ const I={menu:svg('<path d="M4 7h16M4 12h16M4 17h10"/>'),finanzen:svg('<rect x="
 const CSS=`.syncrow,.sync,.offenpkt{display:none!important}
 header.top .iconbtn,.top .ib,.top .sich{width:36px;height:40px}.sich{position:relative;flex:none;display:grid;place-items:center;color:var(--ink2);background:none;border:0;padding:0;cursor:pointer;border-radius:20px}.sich:active{background:var(--line)}.sich svg{width:23px;height:23px}.sich i{position:absolute;top:6px;right:4px;width:9px;height:9px;border-radius:5px;background:#e08a2e;border:1.5px solid var(--bg);display:none}.sich.neu i{display:block}
 .umsch{flex:none;width:40px;height:40px;margin:0 6px 0 -8px;border-radius:20px;display:grid;place-items:center;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-header.top>div:not(:last-child):not(.kopfz){flex:1 1 40%;min-width:0}
+header.top>div:not(:last-child):not(.kopfz){flex:1 1 40%;min-width:0}.rechts{display:flex;align-items:center}
 .navhead .wahl{all:unset;box-sizing:border-box;cursor:pointer;display:flex!important;align-items:center;gap:8px;font-size:22px;font-weight:750;letter-spacing:-.01em;color:var(--ink,var(--text));width:auto!important;height:auto!important}
 .navhead .wahl svg{width:16px!important;height:16px!important}
 html.creme :is(.navhead,.kopfz) .wahl{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.035em}
 .kopfz{display:none}.kopfz .wahl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600;color:var(--ink2);min-height:36px}.kopfz .wahl svg{width:15px;height:15px}
 @media(max-width:759px){.lzu,.lauf{display:none!important}}
 @media(min-width:760px){
- .umsch{display:none}html[data-leiste=links] .navhead{display:flex!important}
- .navhead .lzu{margin-left:auto}.navhead .lzu,.lauf{flex:none!important;width:36px!important;height:36px!important;padding:0!important;place-items:center;justify-content:center!important;color:var(--ink2)!important;background:none;border:0;border-radius:10px;cursor:pointer}.navhead .lzu{display:grid!important}.lauf{display:none}.lzu svg,.lauf svg{width:21px!important;height:21px!important}
- html:is([data-leiste=unten],[data-leiste=aus]) .kopfz{display:flex;order:-1;flex:0 0 100%!important;align-items:center;gap:6px;margin-bottom:10px}html:is([data-leiste=unten],[data-leiste=aus]) :is(header.top,.top){flex-wrap:wrap}html:is([data-leiste=unten],[data-leiste=aus]) .navhead{display:none!important}
- html:is([data-leiste=oben],[data-leiste=unten]) nav{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
- html[data-leiste=oben] .navhead{display:flex!important;padding:0 10px 0 0!important;gap:4px}html[data-leiste=oben] .navhead [data-act=gsearch]{display:none!important}html[data-leiste=oben] .navhead .wahl{padding:0!important}html:not([data-leiste=links]) header.top .gsb{display:grid}
- html:not([data-leiste=links]) :is(.app,header:not(.top)){margin-left:0!important}html:not([data-leiste=links]) header:not(.top)>.top,html:not([data-leiste=links]) main{margin-left:auto!important;margin-right:auto!important}
- html[data-leiste=aus] nav{display:none!important}html[data-leiste=aus] .lauf{display:grid!important}
- html:is([data-leiste=oben],[data-leiste=unten]) nav{left:0!important;right:0!important;width:auto!important;flex-direction:row!important;justify-content:center!important;border-right:0!important;gap:4px!important}
- html:is([data-leiste=oben],[data-leiste=unten]) nav .in{flex-direction:row!important;width:auto!important;max-width:none!important;height:auto!important;gap:4px!important;justify-content:center}
- html:is([data-leiste=oben],[data-leiste=unten]) nav a{margin:0!important}
- html[data-leiste=oben] nav{top:0!important;bottom:auto!important;border:0!important;justify-content:flex-start!important;align-items:center!important;padding:calc(var(--si-top,0px) + 22px) 40px 10px!important}html[data-leiste=oben] nav .in{align-items:center;justify-content:flex-start!important}
- html[data-leiste=oben] nav :is(button:not(.wahl,.lzu),a){padding:8px 11px!important;gap:7px!important;font-size:14px!important}html[data-leiste=oben] nav svg{width:19px!important;height:19px!important}
- html[data-leiste=oben] .app{padding-top:calc(var(--si-top,0px) + 84px)!important}html[data-leiste=oben] header:not(.top){top:0!important;padding-top:calc(var(--si-top,0px) + 84px)!important}
- @media(max-width:1099px){html[data-leiste=oben] nav.tabs :is([data-tab] svg,a){display:none!important}html[data-leiste=oben] nav.tabs [data-tab]{padding:8px 8px!important}}
- html[data-leiste=unten] nav{top:auto!important;bottom:0!important;border-top:1px solid var(--line)!important;padding:6px 12px calc(var(--si-bottom,0px) + 6px)!important}
- html[data-leiste=unten] nav :is(button,a){flex-direction:column!important;gap:2px!important;font-size:12px!important;padding:5px 6px!important;width:92px!important;align-items:center!important;justify-content:center!important;background:none!important}html[data-leiste=unten] nav .i{height:24px!important}
- html[data-leiste=unten] :is(.app,main){padding-bottom:calc(var(--si-bottom,0px) + 110px)!important}html[data-leiste=unten] :is(.fab,.toast){bottom:calc(var(--si-bottom,0px) + 92px)!important}
+ /* Ein System für alle Lagen: Kapseln in Kartenfarbe auf ruhigem Grund, nichts durchscheinend */
+ :root{--oben:calc(var(--si-top,0px) + 26px);--schatten:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.045)}
+ .umsch{display:none!important}
+ .rechts,.kopfz,html:not([data-leiste=links]) nav{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:24px!important;box-shadow:var(--schatten);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .rechts{display:flex!important;align-items:center;gap:2px!important;height:46px;padding:0 7px;flex:none}
+ header.top .rechts .iconbtn,.top .rechts .ib,.rechts .sich{width:38px;height:38px;color:var(--ink2)}.rechts :is(.iconbtn,.ib,.sich) svg{width:20px!important;height:20px!important;stroke-width:1.7}
+ header.top .rechts .gsb{display:grid!important}.navhead [data-act=gsearch]{display:none!important}
+ .rechts .ib span{display:grid}
+ .rechts .sich i{border-color:var(--card);top:5px;right:5px}
+ .kopfz .wahl,.navhead .wahl{color:var(--ink,var(--text))}
+ .lauf,.navhead .lzu{display:grid!important;place-items:center;flex:none!important;width:38px!important;height:38px!important;padding:0!important;color:var(--ink2)!important;background:none;border:0;border-radius:19px;cursor:pointer}:is(.lauf,.lzu) svg{width:20px!important;height:20px!important;stroke-width:1.7}
+ header:not(.top){position:static!important;background:none!important;padding:0 40px 6px!important}
+ .app{padding:var(--oben) 40px 80px!important}header:not(.top){padding-top:var(--oben)!important}
+ .top,header.top{padding:0!important}header.top{margin-bottom:10px}
+ header.top h1,.top h1{line-height:1.15!important;margin:0!important}header.top .datum+h1{margin-top:5px!important}
+ .fab{right:32px!important;bottom:calc(var(--si-bottom,0px) + 30px)!important}
+ /* links: Karte mit Abstand zum Rand */
+ html[data-leiste=links] nav{left:16px!important;top:calc(var(--si-top,0px) + 16px)!important;bottom:calc(var(--si-bottom,0px) + 16px)!important;right:auto!important;width:226px!important;padding:16px 12px 12px!important;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:26px!important;box-shadow:var(--schatten);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html[data-leiste=links] .navhead{display:flex!important;justify-content:space-between!important;padding:0 2px 14px 12px!important}
+ html[data-leiste=links] nav :is([data-tab],a){border-radius:14px!important;min-height:44px;padding:0 12px!important;font-size:15px!important;font-weight:550!important}
+ html[data-leiste=links] nav svg{width:20px!important;height:20px!important}html[data-leiste=links] nav .wahl svg{width:15px!important;height:15px!important}
+ html[data-leiste=links] :is(.app,header:not(.top),main){margin-left:242px!important}html[data-leiste=links] :is(.app){padding-left:32px!important;padding-right:32px!important}html[data-leiste=links] :is(header:not(.top),main){padding-left:32px!important;padding-right:32px!important}
+ /* oben, unten, aus: Zeile mit Kapseln, darunter die Überschrift */
+ html:not([data-leiste=links]) .navhead{display:none!important}
+ html:not([data-leiste=links]) :is(.app,header:not(.top)){margin-left:0!important}
+ html:not([data-leiste=links]) .app{max-width:1240px!important;margin:0 auto!important}
+ html:not([data-leiste=links]) :is(header:not(.top)>.top,main){margin-left:auto!important;margin-right:auto!important}
+ html:not([data-leiste=links]) :is(header.top,.top){flex-wrap:wrap;gap:0!important;align-items:center}
+ html:not([data-leiste=links]) .kopfz{display:flex!important;order:-3;align-items:center;gap:2px;height:46px;padding:0 16px;flex:none!important}
+ html:not([data-leiste=links]) .rechts{order:-2;margin-left:auto}
+ html:not([data-leiste=links]) :is(header.top>div:not(.kopfz):not(.rechts),.top>h1){flex:1 0 100%!important;margin-top:24px!important}
+ html:not([data-leiste=aus]) .lauf{display:none!important}html[data-leiste=aus] .kopfz{padding-left:6px!important;gap:6px}.lauf{order:-1}
+ html:not([data-leiste=links]) nav{right:auto!important;width:max-content!important;padding:0 6px!important;flex-direction:row!important;justify-content:center!important;align-items:center!important}
+ html:not([data-leiste=links]) nav .in{flex-direction:row!important;width:auto!important;max-width:none!important;height:auto!important;gap:2px!important;align-items:center}
+ html:not([data-leiste=links]) nav a{display:none!important}
+ html:not([data-leiste=links]) nav [data-tab]{border-radius:18px!important;font-weight:600!important}
+ html[data-leiste=aus] nav{display:none!important}
+ html[data-leiste=oben] nav{top:var(--oben)!important;bottom:auto!important;left:50%!important;transform:translateX(-50%);height:46px!important}
+ html[data-leiste=oben] nav [data-tab]{height:34px!important;padding:0 12px!important;font-size:14px!important;flex:none!important;flex-direction:row!important}html[data-leiste=oben] nav [data-tab] :is(svg,.i){display:none!important}
+ html[data-leiste=unten] nav{top:auto!important;bottom:calc(var(--si-bottom,0px) + 20px)!important;left:50%!important;transform:translateX(-50%);height:66px!important;border-radius:33px!important;padding:0 8px!important}
+ html[data-leiste=unten] nav [data-tab]{flex:none!important;flex-direction:column!important;gap:2px!important;width:82px!important;max-width:none!important;height:52px!important;padding:0!important;font-size:11.5px!important;justify-content:center!important;align-items:center!important;border-radius:26px!important}html[data-leiste=unten] nav [data-tab] .i{height:22px!important}html[data-leiste=unten] nav [data-tab] svg{width:21px!important;height:21px!important}
+ html[data-leiste=unten] :is(.app,main){padding-bottom:calc(var(--si-bottom,0px) + 130px)!important}html[data-leiste=unten] .toast{bottom:calc(var(--si-bottom,0px) + 104px)!important}
+}
+@media(min-width:760px) and (max-width:1099px){
+ html[data-leiste=links] nav{width:200px!important}html[data-leiste=links] :is(.app,header:not(.top),main){margin-left:216px!important}html[data-leiste=links] :is(.app,header:not(.top),main){padding-left:26px!important;padding-right:26px!important}
+ html[data-leiste=links] .acct .big{font-size:21px!important}
+ html[data-leiste=oben] nav{left:auto!important;right:40px!important;transform:none}
+ html[data-leiste=oben] nav.tabs [data-tab]{padding:0 9px!important;font-size:13.5px!important}
+ html[data-leiste=oben] .rechts{order:2;margin-left:auto;margin-top:24px}
+ html[data-leiste=oben] :is(header.top>div:not(.kopfz):not(.rechts),.top>h1){flex:1 1 40%!important}
+ html[data-leiste=oben] .kopfz{margin-right:calc(100% - 200px)}
+ html[data-leiste=unten] nav.tabs [data-tab]{width:74px!important}html[data-leiste=unten] nav.tabs{}
+ html[data-leiste=unten] .fab{bottom:calc(var(--si-bottom,0px) + 104px)!important}
 }`;
 const BCSS=`.card,.item,.quick button{box-shadow:none!important}.daynav{background:none!important;box-shadow:none!important;padding:0!important}.daynav .ib{color:var(--ink2)!important}
 .item .ic{background:none!important;width:28px!important}.quick button span{background:none!important;height:30px!important}
@@ -126,6 +162,7 @@ function kopf(n){const d=win(n).document,h=d.querySelector(n==='finanzen'?'heade
  if(h&&!h.querySelector('.umsch')){const b=d.createElement('button');b.className='umsch';b.type='button';b.innerHTML=I.menu;b.setAttribute('aria-label','Zwischen Finanzen und Sport wechseln');h.prepend(b);const z=d.createElement('div');z.className='kopfz';z.innerHTML=`<button type="button" class="wahl">${APPS[n].n}${svg('<path d="M6 9l6 6 6-6"/>')}</button><button type="button" class="lauf" title="Leiste einblenden" aria-label="Leiste einblenden">${I.seite}</button>`;h.prepend(z)}
  const zr=h&&h.querySelector(n==='finanzen'?'[data-act=settings]':'[onclick*="formSettings"]');
  if(zr&&!h.querySelector('.sich'))for(const[a,l,i]of[['export','Sichern',I.up],['import','Holen',I.down]]){const b=d.createElement('button');b.className='sich';b.type='button';b.dataset.act=a;b.title=l;b.setAttribute('aria-label',l);b.innerHTML=i+(a==='export'?'<i></i>':'');zr.before(b)}
+ if(h&&!h.querySelector('.rechts')){if(n==='finanzen'){const g=zr&&zr.parentElement;if(g)g.classList.add('rechts')}else{const g=d.createElement('div');g.className='rechts';h.append(g);[...h.children].filter(x=>x.matches('.ib,.sich')).forEach(x=>g.append(x))}}
  punkt();
  const nh=d.querySelector('.navhead');if(nh&&!nh.querySelector('.wahl')){const b=d.createElement('button');b.className='wahl';b.type='button';b.innerHTML=APPS[n].n+svg('<path d="M6 9l6 6 6-6"/>');const s=nh.querySelector('span');if(s)s.replaceWith(b);else nh.replaceChildren(b);nh.style.cssText='align-items:center;justify-content:flex-start';const z=d.createElement('button');z.className='lzu';z.type='button';z.innerHTML=I.seite;z.title='Leiste ausblenden';z.setAttribute('aria-label','Leiste ausblenden');nh.append(z)}
  if(n==='finanzen'&&!jget(APPS.finanzen.key)){const w=d.querySelector('.welcome');if(w&&!d.querySelector('.umsch')){const b=d.createElement('button');b.className='umsch';b.type='button';b.style.cssText='display:grid;position:absolute;left:16px;top:calc(var(--si-top,0px) + 14px)';b.innerHTML=I.menu;b.setAttribute('aria-label','Menü');w.parentNode.append(b)}}}

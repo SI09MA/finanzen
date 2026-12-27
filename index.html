@@ -383,6 +383,13 @@ html.creme .hero .prog div{background:var(--accent)}
 html.creme .hero.eintr{position:relative;max-width:560px;margin-left:auto;margin-right:auto}
 .eintr .rein{position:absolute;left:18px;top:12px}
 .ring2.drei{grid-template-columns:repeat(3,minmax(0,1fr))}.ring2.drei b{font-size:19px}
+@media (min-width:760px){
+ html.creme .hero.eintr{max-width:none;display:grid;grid-template-columns:176px minmax(0,1fr);gap:0 30px;align-items:center;padding:20px 26px 20px 22px}
+ .eintr .ringbox{width:176px;height:176px;margin:0}.eintr .ringbox .mid{inset:18px}.eintr .rk{font-size:10px}.eintr .rv{font-size:29px}.eintr .rv.lang{font-size:23px}.eintr .rs{font-size:12px}
+ .eintr .ring2.drei{border:0;padding:0;text-align:left}.eintr .ring2.drei b{font-size:26px}.eintr .ring2.drei>div+div{padding-left:26px}
+ .eintr .rein{left:auto;right:24px;top:14px}
+}
+@media (min-width:760px) and (max-width:1099px){html.creme .hero.eintr{gap:0 22px;padding-right:18px}.eintr .ring2.drei b{font-size:20px}.eintr .ring2.drei>div+div{padding-left:14px}}
 /* ---------- Schlicht: gilt für beide Stile ---------- */
 .monthbar{background:none;padding:0;margin:4px -10px 12px;border-radius:0}
 .monthbar button{color:var(--ink2)}.monthbar .lbl{color:var(--ink)}
@@ -424,7 +431,7 @@ function modusHtml(c){return[['auto','Automatisch'],['hell','Hell'],['dunkel','D
 document.addEventListener('click',e=>{const b=e.target.closest('[data-modus]');if(!b)return;try{localStorage.setItem(MODUS_KEY,b.dataset.modus)}catch(x){}applyModus();
  document.querySelectorAll('[data-modus]').forEach(x=>{const on=x.dataset.modus===modus();x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
 /* Stil: klassisch oder creme. Gilt wie der Modus nur fuer dieses Geraet */
-const VERSION=51;
+const VERSION=52;
 const STIL_KEY='finanzen-stil';
 function stil(){try{return localStorage.getItem(STIL_KEY)==='creme'?'creme':'klassisch'}catch(e){return'klassisch'}}
 function applyStil(){const c=stil()==='creme';document.documentElement.classList.toggle('creme',c);
