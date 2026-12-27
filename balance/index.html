@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#f4f2ee">
 <title>Balance</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="wellen-180.png">
+<link rel="icon" href="wellen-180.png">
 <style>
 :root{--bg:#f4f2ee;--card:#fff;--ink:#1b1f1d;--ink2:#5d6661;--line:#e6e3dc;--accent:#1f6f54;--accent-soft:#e3f0ea}
 @media(prefers-color-scheme:dark){:root{--bg:#131614;--card:#1d211f;--ink:#eef1ef;--ink2:#a9b3ad;--line:#2c322f;--accent:#5cc49a;--accent-soft:#1e3329}}
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 <script>
 'use strict';
 /* Hülle um Finanzen und Balance: beide laufen unverändert mit ihrem eigenen Speicher, hier gibt es nur Wechsel, Angleichen und gemeinsames Sichern */
-const VERSION=1,UIK='alltag-app';
+const VERSION=2,UIK='alltag-app';
 const APPS={finanzen:{n:'Finanzen',src:'../index.html',key:'finanzen-app-v1',datei:'Finanzen-Daten.json',ok:d=>d.app==='finanzen'&&Array.isArray(d.entries)},
  balance:{n:'Sport',src:'../../balance/index.html',key:'balance-v1',datei:'Balance-Daten.json',ok:d=>d.app==='balance'&&Array.isArray(d.trainings)}};
 const $=s=>document.querySelector(s),fr=n=>$('#f-'+n),win=n=>fr(n).contentWindow,ready={};
