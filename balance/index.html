@@ -49,7 +49,7 @@ try{leistenfarbe(JSON.parse(localStorage.getItem('alltag-farbe'))||{})}catch(e){
 <script>
 'use strict';
 /* Hülle um Finanzen und Balance: beide laufen unverändert mit ihrem eigenen Speicher, hier gibt es nur Wechsel, Angleichen und gemeinsames Sichern */
-const VERSION=3,UIK='alltag-app';
+const VERSION=4,UIK='alltag-app';
 const APPS={finanzen:{n:'Finanzen',src:'../index.html',key:'finanzen-app-v1',datei:'Finanzen-Daten.json',ok:d=>d.app==='finanzen'&&Array.isArray(d.entries)},
  balance:{n:'Sport',src:'../../balance/index.html',key:'balance-v1',datei:'Balance-Daten.json',ok:d=>d.app==='balance'&&Array.isArray(d.trainings)}};
 const $=s=>document.querySelector(s),fr=n=>$('#f-'+n),win=n=>fr(n).contentWindow,ready={};
@@ -59,7 +59,9 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const svg=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I={menu:svg('<path d="M4 7h16M4 12h16M4 17h10"/>'),finanzen:svg('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.500h2"/>'),balance:svg('<path d="M3 12h4l3-7 4 14 3-7h4"/>'),up:svg('<path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/>'),down:svg('<path d="M12 4v11M8 11l4 4 4-4M4 15v5h16v-5"/>')};
 /* ---------- Einheitlicher Look: Balance übernimmt Farben, Stil und Hell/Dunkel der Finanz-App ---------- */
-const CSS=`.umsch{flex:none;width:40px;height:40px;margin:0 6px 0 -8px;border-radius:20px;display:grid;place-items:center;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+const CSS=`.syncrow,.sync,.offenpkt{display:none!important}
+header.top .iconbtn,.top .ib,.top .sich{width:36px;height:40px}.sich{position:relative;flex:none;display:grid;place-items:center;color:var(--ink2);background:none;border:0;padding:0;cursor:pointer;border-radius:20px}.sich:active{background:var(--line)}.sich svg{width:23px;height:23px}.sich i{position:absolute;top:6px;right:4px;width:9px;height:9px;border-radius:5px;background:#e08a2e;border:1.5px solid var(--bg);display:none}.sich.neu i{display:block}
+.umsch{flex:none;width:40px;height:40px;margin:0 6px 0 -8px;border-radius:20px;display:grid;place-items:center;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 header.top>div:not(:last-child){flex:1;min-width:0}
 .navhead .wahl{all:unset;box-sizing:border-box;cursor:pointer;display:flex!important;align-items:center;gap:8px;font-size:22px;font-weight:750;letter-spacing:-.01em;color:var(--ink,var(--text));width:auto!important;height:auto!important}
 .navhead .wahl svg{width:16px!important;height:16px!important}
@@ -93,8 +95,12 @@ function angleichen(){if(!ready.finanzen)return;const w=win('finanzen'),h=w.docu
 /* ---------- Einbetten ---------- */
 function kopf(n){const d=win(n).document,h=d.querySelector(n==='finanzen'?'header.top':'.top');
  if(h&&!h.querySelector('.umsch')){const b=d.createElement('button');b.className='umsch';b.type='button';b.innerHTML=I.menu;b.setAttribute('aria-label','Zwischen Finanzen und Sport wechseln');h.prepend(b)}
+ const zr=h&&h.querySelector(n==='finanzen'?'[data-act=settings]':'[onclick*="formSettings"]');
+ if(zr&&!h.querySelector('.sich'))for(const[a,l,i]of[['export','Sichern',I.up],['import','Holen',I.down]]){const b=d.createElement('button');b.className='sich';b.type='button';b.dataset.act=a;b.title=l;b.setAttribute('aria-label',l);b.innerHTML=i+(a==='export'?'<i></i>':'');zr.before(b)}
+ punkt();
  const nh=d.querySelector('.navhead');if(nh&&!nh.querySelector('.wahl')){const b=d.createElement('button');b.className='wahl';b.type='button';b.innerHTML=APPS[n].n+svg('<path d="M6 9l6 6 6-6"/>');const s=nh.querySelector('span');if(s)s.replaceWith(b);else nh.replaceChildren(b)}
  if(n==='finanzen'&&!jget(APPS.finanzen.key)){const w=d.querySelector('.welcome');if(w&&!d.querySelector('.umsch')){const b=d.createElement('button');b.className='umsch';b.type='button';b.style.cssText='display:grid;position:absolute;left:16px;top:calc(var(--si-top,0px) + 14px)';b.innerHTML=I.menu;b.setAttribute('aria-label','Menü');w.parentNode.append(b)}}}
+function punkt(){const u=offen('finanzen')||offen('balance');for(const n in APPS)if(ready[n]){const b=win(n).document.querySelector('.sich[data-act=export]');if(b){b.classList.toggle('neu',u);b.setAttribute('aria-label',u?'Sichern, es gibt ungesicherte Änderungen':'Sichern')}}}
 function raender(w){const c=getComputedStyle($('#mass'));w.document.documentElement.style.setProperty('--si-top',c.paddingTop);w.document.documentElement.style.setProperty('--si-bottom',c.paddingBottom)}
 function boot(n){const f=fr(n);f.addEventListener('load',()=>{const w=f.contentWindow;let d;ready[n]=false;
   try{d=w.document;if(!w.render||!d.querySelector('nav'))throw 0}catch(e){f.classList.add('ok');return}
@@ -102,6 +108,7 @@ function boot(n){const f=fr(n);f.addEventListener('load',()=>{const w=f.contentW
   raender(w);const st=d.createElement('style');st.textContent=CSS+(n==='balance'?BCSS:'');d.head.append(st);
   if(n==='balance')w.modus=()=>{const m=roh('finanzen-modus');return m==='hell'||m==='dunkel'?m:'auto'};
   const alt=w.render;w.render=()=>{alt();kopf(n);if(n==='finanzen')angleichen()};
+  if(n==='balance'){const o=w.renderSync;w.renderSync=()=>{o();punkt()}}else{const o=w.save;w.save=()=>{o();punkt()}}
   if(n==='finanzen')for(const k of['applyModus','applyStil']){const o=w[k];w[k]=()=>{o();if(ready.finanzen)setTimeout(angleichen)}}
   ready[n]=true;try{w.applyModus();w.render()}catch(e){}
   d.addEventListener('click',e=>{const x=e.target.closest('[data-act=export],[data-act=import],[onclick*="exportData"],[onclick*="importFile"]');if(x){e.stopPropagation();e.preventDefault();/export/i.test(x.dataset.act||x.getAttribute('onclick'))?sichern():$('#file').click();return}
@@ -124,8 +131,8 @@ async function sichern(einzeln){const at=new Date().toISOString(),G=win('finanze
  const b=jget(APPS.balance.key);if(b){b.sync={...b.sync,lastExport:at,exportDevice:G};L.push(['balance',b])}
  if(!L.length){toast('Noch keine Daten zum Sichern');return}
  const files=!einzeln?[new File([JSON.stringify({app:'balance-alles',version:1,exportedAt:at,exportedFrom:G,finanzen:f,balance:b})],DATEI,{type:'application/json'})]:L.map(([n,d])=>new File([JSON.stringify(d)],APPS[n].datei,{type:'application/json'}));
- try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files}))await navigator.share({files});
-  else for(const x of files){const a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);await new Promise(r=>setTimeout(r,400))}
+ try{if(einzeln&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files}))await navigator.share({files});
+  else for(const x of files){const a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),180000);await new Promise(r=>setTimeout(r,400))}
  }catch(e){if(e.name!=='AbortError')toast('Sichern fehlgeschlagen');return}
  if(f)win('finanzen').eval(`db.sync=db.sync||{};db.sync.lastExport='${at}';lsSet(KEY,JSON.stringify(db));render()`);
  if(b)win('balance').eval(`D.sync.lastExport='${at}';D.sync.exportDevice='${G}';persist();render()`);
