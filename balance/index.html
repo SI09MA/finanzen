@@ -53,7 +53,7 @@ try{leistenfarbe(JSON.parse(localStorage.getItem('alltag-farbe'))||{})}catch(e){
 <script>
 'use strict';
 /* Hülle um Finanzen und Balance: beide laufen unverändert mit ihrem eigenen Speicher, hier gibt es nur Wechsel, Angleichen und gemeinsames Sichern */
-const VERSION=6,UIK='alltag-app';
+const VERSION=7,UIK='alltag-app';
 const APPS={finanzen:{n:'Finanzen',src:'../index.html',key:'finanzen-app-v1',datei:'Finanzen-Daten.json',ok:d=>d.app==='finanzen'&&Array.isArray(d.entries)},
  balance:{n:'Sport',src:'../../balance/index.html',key:'balance-v1',datei:'Balance-Daten.json',ok:d=>d.app==='balance'&&Array.isArray(d.trainings)}};
 const $=s=>document.querySelector(s),fr=n=>$('#f-'+n),win=n=>fr(n).contentWindow,ready={};
@@ -66,7 +66,7 @@ const I={menu:svg('<path d="M4 7h16M4 12h16M4 17h10"/>'),finanzen:svg('<rect x="
 const CSS=`.syncrow,.sync,.offenpkt{display:none!important}
 header.top .iconbtn,.top .ib,.top .sich{width:36px;height:40px}.sich{position:relative;flex:none;display:grid;place-items:center;color:var(--ink2);background:none;border:0;padding:0;cursor:pointer;border-radius:20px}.sich:active{background:var(--line)}.sich svg{width:23px;height:23px}.sich i{position:absolute;top:6px;right:4px;width:9px;height:9px;border-radius:5px;background:#e08a2e;border:1.5px solid var(--bg);display:none}.sich.neu i{display:block}
 .umsch{flex:none;width:40px;height:40px;margin:0 6px 0 -8px;border-radius:20px;display:grid;place-items:center;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-header.top>div:not(:last-child){flex:1;min-width:0}
+header.top>div:not(:last-child):not(.kopfz){flex:1 1 40%;min-width:0}
 .navhead .wahl{all:unset;box-sizing:border-box;cursor:pointer;display:flex!important;align-items:center;gap:8px;font-size:22px;font-weight:750;letter-spacing:-.01em;color:var(--ink,var(--text));width:auto!important;height:auto!important}
 .navhead .wahl svg{width:16px!important;height:16px!important}
 html.creme :is(.navhead,.kopfz) .wahl{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.035em}
