@@ -34,6 +34,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 #menu i{width:8px;height:8px;border-radius:4px;background:#c98a2b;margin-left:auto}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
+body.fragt:before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:14}
+#frage{position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,90vw);background:var(--card);border-radius:20px;padding:20px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}.fragt #frage{display:block}
+#frage>b{font-size:18px}#frage p{margin:6px 0 16px;color:var(--ink2);font-size:15px}#frage button{display:block;width:100%;min-height:46px;padding:8px 12px;border-radius:14px;text-align:center;font-weight:600;color:var(--ink2);font-size:15px}#frage button.haupt{background:var(--accent);color:var(--bg);font-size:16px;margin-bottom:4px}#frage b b,#frage p b{color:var(--ink)}
 #mass{position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 </style>
 <script>
@@ -45,12 +48,12 @@ try{leistenfarbe(JSON.parse(localStorage.getItem('alltag-farbe'))||{})}catch(e){
 </head>
 <body>
 <iframe id="f-finanzen" title="Finanzen"></iframe><iframe id="f-balance" title="Sport"></iframe>
-<div id="aus"></div><div id="menu" role="menu"></div><div id="toast" role="status"></div><div id="mass"></div>
+<div id="aus"></div><div id="menu" role="menu"></div><div id="toast" role="status"></div><div id="frage" role="dialog" aria-modal="true"></div><div id="mass"></div>
 <input type="file" id="file" accept=".json,application/json" multiple hidden>
 <script>
 'use strict';
 /* Hülle um Finanzen und Balance: beide laufen unverändert mit ihrem eigenen Speicher, hier gibt es nur Wechsel, Angleichen und gemeinsames Sichern */
-const VERSION=5,UIK='alltag-app';
+const VERSION=6,UIK='alltag-app';
 const APPS={finanzen:{n:'Finanzen',src:'../index.html',key:'finanzen-app-v1',datei:'Finanzen-Daten.json',ok:d=>d.app==='finanzen'&&Array.isArray(d.entries)},
  balance:{n:'Sport',src:'../../balance/index.html',key:'balance-v1',datei:'Balance-Daten.json',ok:d=>d.app==='balance'&&Array.isArray(d.trainings)}};
 const $=s=>document.querySelector(s),fr=n=>$('#f-'+n),win=n=>fr(n).contentWindow,ready={};
@@ -66,21 +69,24 @@ header.top .iconbtn,.top .ib,.top .sich{width:36px;height:40px}.sich{position:re
 header.top>div:not(:last-child){flex:1;min-width:0}
 .navhead .wahl{all:unset;box-sizing:border-box;cursor:pointer;display:flex!important;align-items:center;gap:8px;font-size:22px;font-weight:750;letter-spacing:-.01em;color:var(--ink,var(--text));width:auto!important;height:auto!important}
 .navhead .wahl svg{width:16px!important;height:16px!important}
-html.creme .navhead .wahl{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.035em}
+html.creme :is(.navhead,.kopfz) .wahl{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.035em}
+.kopfz{display:none}.kopfz .wahl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600;color:var(--ink2);min-height:36px}.kopfz .wahl svg{width:15px;height:15px}
 @media(max-width:759px){.lzu,.lauf{display:none!important}}
 @media(min-width:760px){
  .umsch{display:none}html[data-leiste=links] .navhead{display:flex!important}
  .navhead .lzu{margin-left:auto}.navhead .lzu,.lauf{flex:none!important;width:36px!important;height:36px!important;padding:0!important;place-items:center;justify-content:center!important;color:var(--ink2)!important;background:none;border:0;border-radius:10px;cursor:pointer}.navhead .lzu{display:grid!important}.lauf{display:none}.lzu svg,.lauf svg{width:21px!important;height:21px!important}
- html:not([data-leiste=links]) .umsch{display:grid}html:not([data-leiste=links]) .navhead{display:none!important}html:not([data-leiste=links]) header.top .gsb{display:grid}
+ html:is([data-leiste=unten],[data-leiste=aus]) .kopfz{display:flex;order:-1;flex:0 0 100%!important;align-items:center;gap:6px;margin-bottom:10px}html:is([data-leiste=unten],[data-leiste=aus]) :is(header.top,.top){flex-wrap:wrap}html:is([data-leiste=unten],[data-leiste=aus]) .navhead{display:none!important}
+ html:is([data-leiste=oben],[data-leiste=unten]) nav{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html[data-leiste=oben] .navhead{display:flex!important;padding:0 10px 0 0!important;gap:4px}html[data-leiste=oben] .navhead [data-act=gsearch]{display:none!important}html[data-leiste=oben] .navhead .wahl{padding:0!important}html:not([data-leiste=links]) header.top .gsb{display:grid}
  html:not([data-leiste=links]) :is(.app,header:not(.top)){margin-left:0!important}html:not([data-leiste=links]) header:not(.top)>.top,html:not([data-leiste=links]) main{margin-left:auto!important;margin-right:auto!important}
  html[data-leiste=aus] nav{display:none!important}html[data-leiste=aus] .lauf{display:grid!important}
  html:is([data-leiste=oben],[data-leiste=unten]) nav{left:0!important;right:0!important;width:auto!important;flex-direction:row!important;justify-content:center!important;border-right:0!important;gap:4px!important}
  html:is([data-leiste=oben],[data-leiste=unten]) nav .in{flex-direction:row!important;width:auto!important;max-width:none!important;height:auto!important;gap:4px!important;justify-content:center}
  html:is([data-leiste=oben],[data-leiste=unten]) nav a{margin:0!important}
- html[data-leiste=oben] nav{top:0!important;bottom:auto!important;border-bottom:1px solid var(--line)!important;padding:calc(var(--si-top,0px) + 7px) 16px 7px!important}
- html[data-leiste=oben] nav :is(button,a){padding:8px 11px!important;gap:7px!important;font-size:14px!important}html[data-leiste=oben] nav svg{width:19px!important;height:19px!important}
- html[data-leiste=oben] .app{padding-top:calc(var(--si-top,0px) + 74px)!important}html[data-leiste=oben] header:not(.top){top:0!important;padding-top:calc(var(--si-top,0px) + 74px)!important}
- @media(max-width:1099px){html[data-leiste=oben] nav{padding-left:8px!important;padding-right:8px!important}html[data-leiste=oben] nav.tabs svg{display:none!important}}
+ html[data-leiste=oben] nav{top:0!important;bottom:auto!important;border:0!important;justify-content:flex-start!important;align-items:center!important;padding:calc(var(--si-top,0px) + 22px) 40px 10px!important}html[data-leiste=oben] nav .in{align-items:center;justify-content:flex-start!important}
+ html[data-leiste=oben] nav :is(button:not(.wahl,.lzu),a){padding:8px 11px!important;gap:7px!important;font-size:14px!important}html[data-leiste=oben] nav svg{width:19px!important;height:19px!important}
+ html[data-leiste=oben] .app{padding-top:calc(var(--si-top,0px) + 84px)!important}html[data-leiste=oben] header:not(.top){top:0!important;padding-top:calc(var(--si-top,0px) + 84px)!important}
+ @media(max-width:1099px){html[data-leiste=oben] nav.tabs :is([data-tab] svg,a){display:none!important}html[data-leiste=oben] nav.tabs [data-tab]{padding:8px 8px!important}}
  html[data-leiste=unten] nav{top:auto!important;bottom:0!important;border-top:1px solid var(--line)!important;padding:6px 12px calc(var(--si-bottom,0px) + 6px)!important}
  html[data-leiste=unten] nav :is(button,a){flex-direction:column!important;gap:2px!important;font-size:12px!important;padding:5px 6px!important;width:92px!important;align-items:center!important;justify-content:center!important;background:none!important}html[data-leiste=unten] nav .i{height:24px!important}
  html[data-leiste=unten] :is(.app,main){padding-bottom:calc(var(--si-bottom,0px) + 110px)!important}html[data-leiste=unten] :is(.fab,.toast){bottom:calc(var(--si-bottom,0px) + 92px)!important}
@@ -117,7 +123,7 @@ function angleichen(){if(!ready.finanzen)return;const w=win('finanzen'),h=w.docu
   hero:dk?w.themeOf().dh:F.accent,heroink:'#fff'};for(const k in M)r.style.setProperty('--'+k,M[k])}
 /* ---------- Einbetten ---------- */
 function kopf(n){const d=win(n).document,h=d.querySelector(n==='finanzen'?'header.top':'.top');
- if(h&&!h.querySelector('.umsch')){const b=d.createElement('button');b.className='umsch';b.type='button';b.innerHTML=I.menu;b.setAttribute('aria-label','Zwischen Finanzen und Sport wechseln');h.prepend(b);const l=d.createElement('button');l.className='lauf';l.type='button';l.innerHTML=I.seite;l.title='Leiste einblenden';l.setAttribute('aria-label','Leiste einblenden');h.prepend(l)}
+ if(h&&!h.querySelector('.umsch')){const b=d.createElement('button');b.className='umsch';b.type='button';b.innerHTML=I.menu;b.setAttribute('aria-label','Zwischen Finanzen und Sport wechseln');h.prepend(b);const z=d.createElement('div');z.className='kopfz';z.innerHTML=`<button type="button" class="wahl">${APPS[n].n}${svg('<path d="M6 9l6 6 6-6"/>')}</button><button type="button" class="lauf" title="Leiste einblenden" aria-label="Leiste einblenden">${I.seite}</button>`;h.prepend(z)}
  const zr=h&&h.querySelector(n==='finanzen'?'[data-act=settings]':'[onclick*="formSettings"]');
  if(zr&&!h.querySelector('.sich'))for(const[a,l,i]of[['export','Sichern',I.up],['import','Holen',I.down]]){const b=d.createElement('button');b.className='sich';b.type='button';b.dataset.act=a;b.title=l;b.setAttribute('aria-label',l);b.innerHTML=i+(a==='export'?'<i></i>':'');zr.before(b)}
  punkt();
@@ -144,7 +150,7 @@ function zeigen(n){app=n;try{localStorage.setItem(UIK,n)}catch(e){}for(const k i
 const offen=n=>{const d=jget(APPS[n].key);if(!d||!d.updatedAt)return false;const s=d.sync||{};return d.updatedAt>[s.lastExport||'',s.syncedAt||''].sort().pop()};
 function menue(r){const m=$('#menu'),u=offen('finanzen')||offen('balance');
  m.innerHTML=Object.keys(APPS).map(k=>`<button role="menuitem" class="${k===app?'on':''}" data-app="${k}">${I[k]}${APPS[k].n}</button>`).join('')+`<hr><button role="menuitem" class="kl" data-tu="sichern">${I.up}Alles sichern${u?'<i title="Nicht gesichert"></i>':''}</button><button role="menuitem" class="kl" data-tu="holen">${I.down}Datei holen</button><button role="menuitem" class="kl" data-tu="einzeln">${I.up}Für die alten Apps sichern</button>`+(innerWidth>=760?`<hr><p>Leiste</p><div class="wo">${ORT.map(([k,l])=>`<button data-ort="${k}" class="${!leiste.aus&&leiste.ort===k?'on':''}">${l}</button>`).join('')}<button data-ort="aus" class="${leiste.aus?'on':''}">Aus</button></div>`:'');
- m.style.left=Math.max(12,r.left)+'px';m.style.top=r.bottom+6+'px';document.body.classList.add('auf')}
+ m.style.left=Math.max(12,r.left)+'px';m.style.top=r.bottom+10+'px';document.body.classList.add('auf')}
 const zu=()=>document.body.classList.remove('auf');
 $('#aus').addEventListener('click',zu);addEventListener('keydown',e=>{if(e.key==='Escape')zu()});
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zu();if(b.dataset.ort)leisteAendern(b.dataset.ort==='aus'?{aus:true}:{ort:b.dataset.ort,aus:false});else if(b.dataset.app)zeigen(b.dataset.app);else if(b.dataset.tu==='sichern')sichern();else if(b.dataset.tu==='einzeln')sichern(true);else $('#file').click()});
@@ -154,24 +160,72 @@ async function sichern(einzeln){const at=new Date().toISOString(),G=win('finanze
  const f=jget(APPS.finanzen.key);if(f){delete f.sync;f.exportedAt=at;f.exportedFrom=G;L.push(['finanzen',f])}
  const b=jget(APPS.balance.key);if(b){b.sync={...b.sync,lastExport:at,exportDevice:G};L.push(['balance',b])}
  if(!L.length){toast('Noch keine Daten zum Sichern');return}
- const files=!einzeln?[new File([JSON.stringify({app:'balance-alles',version:1,exportedAt:at,exportedFrom:G,finanzen:f,balance:b})],DATEI,{type:'application/json'})]:L.map(([n,d])=>new File([JSON.stringify(d)],APPS[n].datei,{type:'application/json'}));
+ const bs=jget(BK),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),ahnen=bs?[...(bs.ahnen||[]),bs.id].slice(-60):[];
+ const files=!einzeln?[new File([JSON.stringify({app:'balance-alles',version:2,id,ahnen,exportedAt:at,exportedFrom:G,finanzen:f,balance:b})],DATEI,{type:'application/json'})]:L.map(([n,d])=>new File([JSON.stringify(d)],APPS[n].datei,{type:'application/json'}));
  try{if(einzeln&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files}))await navigator.share({files});
   else for(const x of files){const a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),180000);await new Promise(r=>setTimeout(r,400))}
  }catch(e){if(e.name!=='AbortError')toast('Sichern fehlgeschlagen');return}
- if(f)win('finanzen').eval(`db.sync=db.sync||{};db.sync.lastExport='${at}';lsSet(KEY,JSON.stringify(db));render()`);
- if(b)win('balance').eval(`D.sync.lastExport='${at}';D.sync.exportDevice='${G}';persist();render()`);
- toast('Gesichert')}
-$('#file').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const P={};
+ const fertig=()=>{if(!einzeln)try{localStorage.setItem(BK,JSON.stringify({id,ahnen,finanzen:rein(f),balance:rein(b)}))}catch(e){}
+  if(f)win('finanzen').eval(`db.sync=db.sync||{};db.sync.lastExport='${at}';lsSet(KEY,JSON.stringify(db));render()`);
+  if(b)win('balance').eval(`D.sync.lastExport='${at}';D.sync.exportDevice='${G}';persist();render()`);
+  toast('Gesichert')};
+ // Auf iPhone und iPad erfährt die App nicht, ob im Speicherfenster abgebrochen wurde. Deshalb kurz nachfragen
+ if(!einzeln&&matchMedia('(pointer:coarse)').matches)setTimeout(()=>frage('Hat das Speichern geklappt?','Erst nach „Ja“ gilt alles als gesichert.',[['Ja, gespeichert',fertig,'haupt'],['Nein, abgebrochen',null]]),700);else fertig()}
+/* ---------- Zusammenführen: Stand hier + Datei, mit dem letzten gemeinsamen Stand (Basis) als Vergleich ---------- */
+const BK='alltag-basis',OHNE=new Set(['sync','updatedAt','exportedAt','exportedFrom']);
+const kan=x=>x===undefined||x===null?'null':Array.isArray(x)?'['+x.map(kan).join()+']':typeof x==='object'?'{'+Object.keys(x).filter(k=>x[k]!==undefined&&x[k]!==null).sort().map(k=>JSON.stringify(k)+':'+kan(x[k])).join()+'}':JSON.stringify(x);
+const rein=d=>{if(!d)return null;const o={...d};OHNE.forEach(k=>delete o[k]);return o};
+const schl=x=>x&&typeof x==='object'?x.id??x.k??x.bis:undefined;
+function misch(b,h,d,neuD,Z){ // b Basis (undefined = unbekannt), h hier, d Datei, neuD Datei ist jünger, Z zählt Konflikte
+ const kh=kan(h),kd=kan(d);if(kh===kd)return h;
+ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),mitId=a=>Array.isArray(a)&&a.length>0&&a.every(x=>schl(x)!==undefined);
+ if(Array.isArray(h)&&Array.isArray(d)){
+  if((mitId(h)||!h.length)&&(mitId(d)||!d.length)){const M=a=>new Map((Array.isArray(a)?a:[]).map(x=>[schl(x),x])),H=M(h),Dt=M(d),Bs=b===undefined?null:M(b),out=[];
+   for(const k of new Set([...H.keys(),...Dt.keys()])){const x=H.get(k),y=Dt.get(k),z=Bs&&Bs.get(k);
+    if(x&&y){if(kan(x)===kan(y)||(z&&kan(y)===kan(z)))out.push(x);else if(z&&kan(x)===kan(z))out.push(y);else{Z.n++;out.push(neuD?y:x)}}
+    else if(x){if(!z)out.push(x);else if(kan(x)!==kan(z)){Z.n++;out.push(x)}}   // in der Datei gelöscht, hier unverändert: weg
+    else{if(!z)out.push(y);else if(kan(y)!==kan(z)){Z.n++;out.push(y)}}}
+   const gem=[...H.keys()].filter(k=>Dt.has(k)),in_=M_=>[...M_.keys()].filter(k=>gem.includes(k)).join('|'),oh=in_(H),od=in_(Dt); // Reihenfolge (z. B. Töpfe): von der Seite, die sie geändert hat
+   if(oh!==od&&(Bs?in_(Bs)===oh:neuD)){const P_=[...Dt.keys()];out.sort((x,y)=>{const i=P_.indexOf(schl(x)),j=P_.indexOf(schl(y));return(i<0?1e9:i)-(j<0?1e9:j)})}
+   return out}
+  if([...h,...d].every(x=>typeof x!=='object')){const B=b||[];return[...new Set([...h,...d])].filter(x=>h.includes(x)&&d.includes(x)||!B.includes(x))}}
+ if(obj(h)&&obj(d)){const o={};for(const k of new Set([...Object.keys(h),...Object.keys(d)])){const v=misch(b===undefined?undefined:obj(b)?b[k]??null:null,h[k],d[k],neuD,Z);if(v!==undefined)o[k]=v}return o}
+ if(b!==undefined){if(kan(b)===kd)return h;if(kan(b)===kh)return d}
+ if(h===undefined||h===null)return d;if(d===undefined||d===null)return h;
+ Z.n++;return neuD?d:h}
+const LISTEN=['entries','shifts','assets','notes','wishes','trainings','weights','goals','log'];
+const kanL=d=>{const o={...rein(d)};for(const l of LISTEN)if(o[l])o[l]=[...o[l]].sort((a,b)=>String(a.id).localeCompare(String(b.id)));return kan(o)}; // Vergleich ohne Reihenfolge der Einträge
+const leer=d=>!d||(!LISTEN.some(l=>(d[l]||[]).length)&&!Object.keys(d.budget||{}).length);
+function plan(P,id,ahnen){ // rechnet aus, was beim Holen herauskommt, ohne etwas zu ändern
+ const bs=jget(BK),passt=bs&&id&&(bs.id===id||(ahnen||[]).includes(bs.id)),alt=bs&&id&&bs.id!==id&&(bs.ahnen||[]).includes(id),R={},Z={n:0},s={neu:0,anders:0,weg:0};
+ for(const n in P){const j=jget(APPS[n].key),h=rein(j),d=rein(P[n]);let m;
+  if(leer(h))m=d;else if(alt)m=h;
+  else if(!bs&&!offen(n)&&(P[n].updatedAt||'')>=(j.updatedAt||''))m=d;
+  else m=misch(passt&&bs[n]?bs[n]:undefined,h,d,(P[n].updatedAt||'')>(j.updatedAt||''),Z);
+  if(m.weights){const W=new Map();m.weights.forEach(w=>W.set(w.date,w));m.weights=[...W.values()]}
+  R[n]={m,d,gleich:kanL(m)===kanL(d)};
+  for(const l of LISTEN){const H=new Map(((h||{})[l]||[]).map(x=>[x.id,kan(x)])),M=new Map((m[l]||[]).map(x=>[x.id,kan(x)]));M.forEach((v,k)=>{if(!H.has(k))s.neu++;else if(H.get(k)!==v)s.anders++});H.forEach((v,k)=>{if(!M.has(k))s.weg++})}
+  s.sonst=s.sonst||kan({...(h||{}),...Object.fromEntries(LISTEN.map(l=>[l,0]))})!==kan({...m,...Object.fromEntries(LISTEN.map(l=>[l,0]))})}
+ return{R,s,konflikte:Z.n,alt}}
+function uebernehmen(P,id,ahnen,R){const jetzt=new Date().toISOString(),bs=jget(BK);
+ try{for(const n in P){const k=APPS[n].key,j=roh(k),d=P[n],u=d.updatedAt||jetzt,g=!R||R[n].gleich,x=R?R[n].m:rein(d);if(j)localStorage.setItem(k+'-vor-import',j);
+   x.updatedAt=g?u:jetzt;x.sync=n==='finanzen'?{lastImport:jetzt,lastImportFrom:d.exportedFrom||'',syncedAt:u,fileExportAt:d.exportedAt||u}:{...(d.sync||{}),lastExport:d.sync&&d.sync.lastExport||null,lastImport:jetzt,syncedAt:u};
+   localStorage.setItem(k,JSON.stringify(x))}
+  if(id)localStorage.setItem(BK,JSON.stringify({id,ahnen:[...new Set([...(ahnen||[]),...(R&&bs?[...(bs.ahnen||[]),bs.id]:[])])].filter(x=>x!==id).slice(-60),finanzen:rein(P.finanzen)||(bs&&bs.finanzen)||null,balance:rein(P.balance)||(bs&&bs.balance)||null}))
+ }catch(q){toast('Speichern fehlgeschlagen. Speicher voll?');return}
+ zuletzt='';for(const n in P){ready[n]=false;fr(n).classList.remove('ok');win(n).location.reload()}toast('Geholt')}
+let frageWahl=null;
+function frage(titel,text,knoepfe){$('#frage').innerHTML=`<b>${titel}</b><p>${text}</p>`+knoepfe.map((k,i)=>`<button data-i="${i}" class="${k[2]||''}">${k[0]}</button>`).join('');frageWahl=knoepfe;document.body.classList.add('fragt')}
+$('#frage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.body.classList.remove('fragt');const f=frageWahl[+b.dataset.i][1];if(f)f()});
+$('#file').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const P={};let ID=null,AH=[];
  for(const x of fs){let d;try{d=JSON.parse(await x.text())}catch(q){toast(x.name+' ist nicht lesbar');return}
+  if(d&&d.app==='balance-alles'&&d.id){ID=d.id;AH=d.ahnen||[];if(d.finanzen){d.finanzen.exportedAt=d.exportedAt;d.finanzen.exportedFrom=d.exportedFrom}}
   const T=d&&(d.app==='balance-alles'||d.app==='lifehub-alles')?[d.finanzen,d.balance]:[d];for(const t of T)for(const n in APPS)if(t&&APPS[n].ok(t))P[n]=t}
  const N=Object.keys(P);if(!N.length){toast('Das ist keine Datei von Finanzen oder Sport');return}
- const warn=N.filter(n=>{const j=jget(APPS[n].key);return j&&j.updatedAt&&(offen(n)||j.updatedAt>(P[n].updatedAt||''))}).map(n=>APPS[n].n);
- if(!confirm(`${N.map(n=>APPS[n].n).join(' und ')} auf diesem Gerät ersetzen?`+(warn.length?`\n\nAchtung: Bei ${warn.join(' und ')} gibt es hier neuere oder ungesicherte Änderungen. Die gehen verloren.`:'')))return;
- try{for(const n of N){const k=APPS[n].key,j=roh(k),d=P[n],jetzt=new Date().toISOString();if(j)localStorage.setItem(k+'-vor-import',j);
-  if(n==='finanzen'){const u=d.updatedAt||jetzt;d.sync={lastImport:jetzt,lastImportFrom:d.exportedFrom||'',syncedAt:u,fileExportAt:d.exportedAt||u};d.updatedAt=u;delete d.exportedAt;delete d.exportedFrom}
-  else d.sync={...d.sync,lastImport:jetzt};
-  localStorage.setItem(k,JSON.stringify(d))}}catch(q){toast('Speichern fehlgeschlagen. Speicher voll?');return}
- zuletzt='';for(const n of N){ready[n]=false;fr(n).classList.remove('ok');win(n).location.reload()}toast('Geholt')});
+ const q=plan(P,ID,AH),z=(n,w)=>n?n+' '+w:'',was=[z(q.s.neu,'neu'),z(q.s.anders,'geändert'),z(q.s.weg,'gelöscht')].filter(Boolean).join(', ')||(q.s.sonst?'Budget oder Einstellungen geändert':'nichts Neues');
+ const eig=N.filter(n=>!q.R[n].gleich&&!leer(jget(APPS[n].key))).length;
+ frage('Datei holen',(q.alt?'Diese Datei ist älter als dein Stand hier. Hier ist schon alles drin.':`Kommt hier dazu: <b>${was}</b>.`)+(eig&&!q.alt?' Deine eigenen Änderungen auf diesem Gerät bleiben erhalten. Sichere danach einmal, damit die anderen Geräte sie auch bekommen.':'')+(q.konflikte?` ${q.konflikte} Mal wurde dasselbe auf beiden Geräten geändert, dort gilt die neuere Fassung.`:''),
+  [q.alt?['Schließen',null,'haupt']:['Holen',()=>uebernehmen(P,ID,AH,q.R),'haupt'],['Alles hier durch die Datei ersetzen',()=>{if(confirm('Wirklich ersetzen? Alles, was nur auf diesem Gerät steht, geht verloren.'))uebernehmen(P,ID,AH)}],...(q.alt?[]:[['Abbrechen',null]])])});
 /* ---------- Start ---------- */
 zeigen(app);boot('finanzen');boot('balance');
 addEventListener('resize',()=>{zu();for(const n in APPS)if(ready[n])raender(win(n))});

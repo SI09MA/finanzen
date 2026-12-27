@@ -379,17 +379,10 @@ html.creme .hero .prog div{background:var(--accent)}
 .ring2 span{font-size:13px;color:var(--ink2)}
 .ringsum{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 .ringsum b{color:var(--ink);font-weight:650}
-.ringhero.klein{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 18px;padding:16px;max-width:560px}
-.klein .ringbox{width:168px;height:168px;margin:0;grid-row:1 / 3}
-.klein .ringbox .mid{inset:18px}
-.klein .rk{font-size:10px}
-.klein .rv{font-size:28px}.klein .rv.lang{font-size:22px}
-.klein .rs{font-size:12px}
-.klein .ring2{display:block;border:0;padding:0;text-align:left;align-self:end}
-.klein .ring2>div{display:flex;flex-direction:column-reverse;margin-bottom:8px}
-.klein .ring2>div+div{border:0}
-.klein .ring2:last-child{align-self:center;grid-row:1 / 3}
-.klein .ringsum{margin:0;padding-top:8px;align-self:start;font-size:13px}
+/* Einträge: Ring mittig */
+html.creme .hero.eintr{position:relative;max-width:560px;margin-left:auto;margin-right:auto}
+.eintr .rein{position:absolute;left:18px;top:12px}
+.ring2.drei{grid-template-columns:repeat(3,minmax(0,1fr))}.ring2.drei b{font-size:19px}
 /* ---------- Schlicht: gilt für beide Stile ---------- */
 .monthbar{background:none;padding:0;margin:4px -10px 12px;border-radius:0}
 .monthbar button{color:var(--ink2)}.monthbar .lbl{color:var(--ink)}
@@ -431,7 +424,7 @@ function modusHtml(c){return[['auto','Automatisch'],['hell','Hell'],['dunkel','D
 document.addEventListener('click',e=>{const b=e.target.closest('[data-modus]');if(!b)return;try{localStorage.setItem(MODUS_KEY,b.dataset.modus)}catch(x){}applyModus();
  document.querySelectorAll('[data-modus]').forEach(x=>{const on=x.dataset.modus===modus();x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
 /* Stil: klassisch oder creme. Gilt wie der Modus nur fuer dieses Geraet */
-const VERSION=50;
+const VERSION=51;
 const STIL_KEY='finanzen-stil';
 function stil(){try{return localStorage.getItem(STIL_KEY)==='creme'?'creme':'klassisch'}catch(e){return'klassisch'}}
 function applyStil(){const c=stil()==='creme';document.documentElement.classList.toggle('creme',c);
@@ -791,12 +784,13 @@ function renderWelcome(){
 }
 
 /* ---------- Ansicht: Übersicht ---------- */
-function ringHero(o,fuss,klein){ // Ring im Stil Creme: voller Kreis = alles, was im Monat aufs Giro kam, gefüllt = was davon noch da ist
+function ringHero(o,fuss,fest){ // fest gesetzt: Fassung für Einträge mit dritter Spalte „Davon fest“ und „Einfügen“
+ const eintr=fest!==undefined;// // Ring im Stil Creme: voller Kreis = alles, was im Monat aufs Giro kam, gefüllt = was davon noch da ist
  const R=92,U=2*Math.PI*R,rein=Math.max(0,o.giroRein),teil=rein?Math.max(0,Math.min(1,o.giroUebrig/rein)):0,t=eur(o.giroUebrig);
  const unter=o.giroUebrig<0?'überzogen':rein?Math.round(teil*100)+' % von '+eur0(rein):'noch nichts drauf';
- return`<div class="hero ringhero ${klein?'klein':''}"><div class="ringbox"><svg viewBox="0 0 208 208" aria-hidden="true"><g transform="rotate(-90 104 104)" fill="none" stroke-width="13"><circle cx="104" cy="104" r="${R}" stroke="var(--ring-leer)"/>${teil>0?`<circle class="voll" cx="104" cy="104" r="${R}" stroke="var(--ring-bleibt)" ${teil>.985?'':`stroke-linecap="round" stroke-dasharray="${teil*U} ${U}"`}/>`:''}</g></svg>
+ return`<div class="hero ringhero ${eintr?'eintr':''}">${eintr?'<button class="minibtn rein" data-act="paste">Einfügen</button>':''}<div class="ringbox"><svg viewBox="0 0 208 208" aria-hidden="true"><g transform="rotate(-90 104 104)" fill="none" stroke-width="13"><circle cx="104" cy="104" r="${R}" stroke="var(--ring-leer)"/>${teil>0?`<circle class="voll" cx="104" cy="104" r="${R}" stroke="var(--ring-bleibt)" ${teil>.985?'':`stroke-linecap="round" stroke-dasharray="${teil*U} ${U}"`}/>`:''}</g></svg>
  <div class="mid"><div class="rk">Giro übrig</div><div class="rv ${t.length>9?'lang':''} ${o.giroUebrig<0?'neg':''}">${t}</div><div class="rs">${unter}</div></div></div>
- <div class="ring2"><div><b>${eur(o.giroRein)}</b><span>Rein</span></div><div><b>${eur(o.giroRaus)}</b><span>Raus</span></div></div>
+ <div class="ring2 ${eintr?'drei':''}"><div><b>${eur(o.giroRein)}</b><span>Rein</span></div><div><b>${eur(o.giroRaus)}</b><span>Raus</span></div>${eintr?`<div><b>${eur(fest)}</b><span>Davon fest</span></div>`:''}</div>
  ${fuss?`<div class="ringsum"><span>${fuss[0]}</span><b>${eur(fuss[1])}</b></div>`:''}</div>`}
 function viewHome(){
  const o=overview(ui.month);
@@ -958,7 +952,7 @@ function viewEntries(){
  const open=recOpen(ui.month);
  const lupe=svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),suche=!!ui.q;
  let h=suche?`<div class="etools"><div class="search">${lupe}<input id="q" type="search" placeholder="Alle Einträge durchsuchen" value="${esc(ui.q||'')}" autocomplete="off"></div><button class="minibtn" data-act="esearch-zu">Fertig</button></div>`
- :`<div class="etools eine"><button class="minibtn" data-act="paste">Einfügen</button><button class="minibtn" data-act="rec-manage">Wiederkehrend</button></div>`;
+ :stil()==='creme'?'':`<div class="etools eine"><button class="minibtn" data-act="paste">Einfügen</button></div>`;
  if(open.length&&!ui.q)h+=`<div class="offen"><span><b>${open.length} offen:</b> ${open.map(r=>esc(r.was)+' '+eur(r.betrag)).join(' · ')}</span><button class="minibtn" data-act="rec-add">Eintragen</button></div>`;
  return h+`<div id="entres">${entriesBody()}</div>`;
 }
@@ -976,7 +970,7 @@ function entriesBody(){
  const start=bud.monatsgeld+bud.sonstiges+bud.taschengeld-bc.fix;
  const gRein=es.ecRein+es.ein+es.gIn,gRaus=es.ecRaus+es.aus+es.gOut,uebrig=start+gRein-gRaus;
  const pct=Math.max(0,Math.min(100,(start+gRein)>0?uebrig/(start+gRein)*100:0));
- let h=stil()==='creme'?ringHero(overview(ui.month),bc.fix?['Davon fest',bc.fix]:null,true):`<div class="hero"><div class="k">Noch übrig auf dem Giro${bud.exists?'':' (kein Budget)'}</div><div class="v ${uebrig<0?'neg':''}">${eur(uebrig)}</div>
+ let h=stil()==='creme'?ringHero(overview(ui.month),null,bc.fix):`<div class="hero"><div class="k">Noch übrig auf dem Giro${bud.exists?'':' (kein Budget)'}</div><div class="v ${uebrig<0?'neg':''}">${eur(uebrig)}</div>
   <div class="prog"><div style="width:${pct}%"></div></div>
   <div class="row"><span>Monatsanfang <b>${eur(start)}</b></span><span>Rein <b>${eur(gRein)}</b></span><span>Raus <b>${eur(gRaus)}</b></span></div></div>`;
  if(undated.length)h+=`<div class="dayhdr" id="undated" style="color:var(--amber)">Ohne Datum (zählen nirgends mit)</div><div class="list">${undated.map(entryRow).join('')}</div>`;
@@ -1133,11 +1127,11 @@ function openSheet(title,body,onSave,opts={}){
  closeSheet(true);
  scrimEl=document.createElement('div');scrimEl.className='scrim';
  sheetEl=document.createElement('div');sheetEl.className='sheet'+(opts.wide?' wide':'')+(opts.cols2?' cols2':'');
- sheetEl.innerHTML=`<div class="sh"><button data-act="sheet-cancel">${opts.cancel||'Abbrechen'}</button><h2>${title}</h2><button class="save ${onSave?'':'hidden'}" data-act="sheet-save">Sichern</button></div><div class="sb">${body}</div>`;
+ sheetEl.innerHTML=`<div class="sh"><button data-act="sheet-cancel">${opts.cancel||'Abbrechen'}</button><h2>${title}</h2><button class="save ${onSave?'':'hidden'}" data-act="sheet-save">Fertig</button></div><div class="sb">${body}</div>`;
  document.body.append(scrimEl,sheetEl);sheetSave=onSave;
  if(opts.autosave)sheetEl.dataset.autosave='1';
  scrimEl.addEventListener('click',()=>{if(sheetEl&&sheetEl.dataset.autosave&&sheetSave){if(sheetSave()!==false){closeSheet();render()}return}
-  if(sheetEl&&sheetSave&&sheetEl.dataset.dirty){toast('Noch nicht gesichert. Oben „Sichern“ oder „Abbrechen“');return}closeSheet()});
+  if(sheetEl&&sheetSave&&sheetEl.dataset.dirty){toast('Noch nicht gespeichert. Oben „Fertig“ oder „Abbrechen“');return}closeSheet()});
  sheetEl.addEventListener('input',()=>{if(sheetEl)sheetEl.dataset.dirty='1'});
  requestAnimationFrame(()=>{scrimEl.classList.add('show');sheetEl.classList.add('show')});
  return sheetEl;
@@ -1164,7 +1158,7 @@ const fd=(id,label,iso,extra='')=>`<div class="fld"><label for="${id}">${label}<
 const v=id=>{const el=sheetEl.querySelector('#'+id);return el.classList.contains('dtext')?(parseDe(el.value)||''):el.value};
 
 function shiftForm(s){
- const isNew=!s;s=s||{date:ui.month===monthKey(new Date())?today():ui.month+'-01',start:'09:00',end:'13:00',pause:0,zuschlagH:0};
+ const isNew=!s;s=s||{date:today(),start:'09:00',end:'13:00',pause:0,zuschlagH:0};
  const el=openSheet(isNew?'Neue Schicht':'Schicht',`
   <div class="gt">Schnellwahl</div><div class="grp"><div class="cats" id="s-presets"></div></div>
   <div class="grp">${fd('s-date','Datum',s.date)}${f('s-start','Beginn',s.start,'time')}${f('s-end','Ende',s.end,'time')}
@@ -1175,6 +1169,7 @@ function shiftForm(s){
   ${isNew?'':'<button class="btn danger" data-act="del-shift">Schicht löschen</button>'}`,
  ()=>{const n={id:s.id||uid(),date:v('s-date'),start:v('s-start'),end:v('s-end'),pause:pn(v('s-pause')),zuschlagH:pn(v('s-zu')),notiz:v('s-notiz').trim()};
   if(!n.date||!n.start||!n.end){toast('Datum, Beginn und Ende ausfüllen');return false}
+  {const h=shiftHours({...n,zuschlagH:0});if(!(h>0&&h<=14)){toast('Das wären '+hrs(h)+'. Prüf Beginn, Ende und Pause');return false}}
   if(isNew)db.shifts.push(n);else Object.assign(db.shifts.find(x=>x.id===s.id),n);
   save();ui.month=n.date.slice(0,7);toast(isNew?'Schicht gespeichert':'Geändert');return true});
  el.dataset.id=s.id||'';
@@ -1198,7 +1193,7 @@ function shiftForm(s){
 
 function entryForm(e){
  const isNew=!e;let addingCat=false,newCatDraft='',keepRec=false;
- e=e?{...e}:{date:ui.month===monthKey(new Date())?today():ui.month+'-01',konto:'EC',richtung:'Raus',betrag:'',was:'',kategorie:'',notiz:''};
+ e=e?{...e}:{date:today(),konto:'EC',richtung:'Raus',betrag:'',was:'',kategorie:'',notiz:''};
  if(e.kategorie==='Auszahlung'||e.kategorie==='Einzahlung'){e.von=e.kategorie==='Auszahlung'?'giro':'bar';e.nach=e.kategorie==='Auszahlung'?'bar':'giro';e.richtung='Um';e.kategorie=''}
  const refOpts=sel=>[['giro','Girokonto'],['bar','Bar']].concat(pots().map(p=>['pot:'+p.id,p.name])).map(([k,l])=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(l)}</option>`).join('');
  const el=openSheet(isNew?'Neuer Eintrag':'Eintrag','',()=>{
@@ -1207,6 +1202,8 @@ function entryForm(e){
   if(um){n.von=v('e-von');n.nach=v('e-nach');if(n.von===n.nach){toast('Von und Nach müssen verschieden sein');return false}}
   if(!n.betrag){toast('Betrag eingeben');return false}
   if(!n.date){toast('Datum eingeben');return false}
+  if(!um&&!n.was&&!n.kategorie){toast('Trag ein, wofür, oder wähl eine Kategorie');return false}
+  if(isNew&&!sheetEl.dataset.doppelt&&db.entries.some(x=>x.date===n.date&&+x.betrag===n.betrag&&x.richtung===n.richtung&&(x.was||'').toLowerCase()===n.was.toLowerCase())){sheetEl.dataset.doppelt='1';toast('Den Eintrag gibt es schon. Noch mal „Fertig“ speichert ihn trotzdem');return false}
   if(isNew&&!um&&sheetEl.querySelector('#e-rec')?.checked){const r={id:uid(),was:n.was,betrag:n.betrag,konto:n.konto,richtung:n.richtung,kategorie:n.kategorie,notiz:n.notiz,tag:+n.date.slice(8,10)};recs().push(r);n.recId=r.id}
   if(isNew)db.entries.push(n);else{const o=db.entries.find(x=>x.id===e.id);delete o.von;delete o.nach;Object.assign(o,n)}
   save();ui.month=n.date.slice(0,7);toast(isNew?'Eintrag gespeichert':'Geändert');return true},{cols2:true});
@@ -1225,7 +1222,7 @@ function entryForm(e){
    <div class="grp">${f('e-was','Was',keep.was,'text','placeholder="z. B. Netto"')}${fd('e-date','Datum',keep.date||'')}${f('e-notiz','Notiz',keep.notiz,'text','placeholder="optional"')}</div>
    ${tr?'':`<div class="grp"><div class="cats">${allCats().map(c=>`<button data-cat="${esc(c.k)}" class="${e.kategorie===c.k?'on':''}"><span style="display:flex;color:${e.kategorie===c.k?'inherit':c.c}">${catIcon(c.k)}</span>${esc(c.k)}</button>`).join('')}
     ${addingCat?`<div class="newcat"><input id="e-newcat" placeholder="Name der Kategorie" maxlength="24"><button data-newcat-ok>Hinzufügen</button></div>`:`<button data-newcat>${svgI('<path d="M12 5v14M5 12h14"/>')}Neue Kategorie</button>`}</div></div>`}
-   ${isNew&&!tr?`<div class="grp"><div class="fld"><label for="e-rec" style="flex:1;min-width:0">Jeden Monat wiederholen<small>Landet unter „Wiederkehrend“ und lässt sich jeden Monat mit einem Tipp eintragen</small></label><label class="toggle"><input type="checkbox" id="e-rec" ${keepRec?'checked':''}><span></span></label></div></div>`:''}
+   ${isNew&&!tr?`<div class="grp"><div class="fld"><label for="e-rec" style="flex:1;min-width:0">Jeden Monat wiederholen<small>Die App schlägt ihn jeden Monat bei „Einträge“ vor. Entfernen im Zahnrad unter „Wiederkehrend“</small></label><label class="toggle"><input type="checkbox" id="e-rec" ${keepRec?'checked':''}><span></span></label></div></div>`:''}
    ${isNew?'':'<button class="btn danger" data-act="del-entry">Eintrag löschen</button>'}`;
  };
  el.dataset.id=e.id||'';
@@ -1319,7 +1316,7 @@ function settingsSheet(){
    <div id="st-abf" class="hidden">${fd('st-ab','Neuer Lohn gilt ab',monthKey(new Date())+'-01')}<p class="note" style="margin:0;padding:0 14px 10px">Schichten davor behalten den alten Lohn.</p></div></details>
   <details class="fixd abd"><summary><span>Vorlage<small>für neue Budget-Monate</small></span><span class="chev">›</span></summary>${fm('vo-taschengeld','Taschengeld',vo.taschengeld)}${fm('vo-monatsgeld','Monatsgeld',vo.monatsgeld)}${fm('vo-familiensteuer','Familiensteuer',vo.familiensteuer)}${fm('vo-claude','Claude',vo.claude)}${fm('vo-icloud','iCloud',vo.icloud)}${fm('vo-zero','Zero',vo.zero)}</details>
   <details class="fixd abd"><summary><span>Startbestand<small>was vor der App schon da war</small></span><span class="chev">›</span></summary>${f('st-label','Stand vom',st.startLabel,'text','placeholder="z. B. 31.08.2026"')}${fm('st-bar','Bar',st.startBar)}${pots().length?'<p class="note" style="margin:0;padding:8px 14px 10px">Beim Sparkonto steht der Startbetrag in jedem Topf.</p>':fm('st-spar','Sparkonto',st.startSpar)}</details>
-  <div class="list"><button class="li" data-act="pots"><div class="mid">Töpfe</div><span class="chev">›</span></button><button class="li" data-act="cats"><div class="mid">Kategorien</div><span class="chev">›</span></button><button class="li" data-act="verteil-link"><div class="mid">Verteilungsdatei</div><span class="chev">›</span></button></div>
+  <div class="list"><button class="li" data-act="pots"><div class="mid">Töpfe</div><span class="chev">›</span></button><button class="li" data-act="cats"><div class="mid">Kategorien</div><span class="chev">›</span></button>${recs().length?'<button class="li" data-act="rec-manage"><div class="mid">Wiederkehrend</div><span class="chev">›</span></button>':''}<button class="li" data-act="verteil-link"><div class="mid">Verteilungsdatei</div><span class="chev">›</span></button></div>
   ${lsGet(BACKUP)?'<button class="btn sec" data-act="undo-import" style="margin-bottom:10px">Stand vor dem letzten Import wiederherstellen</button>':''}
   <button class="btn danger" data-act="wipe">Alle Daten auf diesem Gerät löschen</button>
   <p class="note" style="text-align:center;margin-top:14px">Deine Daten liegen nur in diesem Browser auf diesem Gerät.<br>Version ${VERSION}</p>`,
@@ -1364,7 +1361,7 @@ function checkSteps(N,n){
  {id:'n_c1',t:'Bargeld aufs Girokonto einzahlen'+(n.gehalt?': '+eur0(c.einzahlung):''),sub:n.gehalt?'':'Betrag steht hier, sobald das Gehalt eingetragen ist'},
  {id:'n_c4',t:'Girokonto → Töpfe',ueb:ziele,sub:ziele.length?'':'Noch nichts auf Töpfe verteilt'},
  {id:'n_c5',t:`Girokonto → ${puN}`,ueb:[[`Puffer ${mN}`,puffer]],sub:`Danach bleiben nach Taschengeld und Abbuchungen ${eur0(c.freiGiro)} frei`},
- {id:'exp',t:'Sichern',sub:'Übersicht → „Sichern“, Datei in iCloud Drive ersetzen'}];
+ {id:'exp',t:'Sichern',sub:'Oben auf „Sichern“ (Pfeil nach oben) tippen, Datei in iCloud Drive ersetzen'}];
 }
 function ablaufHtml(N,n){ // Monatsablauf wie in der PDF, mit den Beträgen des Monats und dem Kontostand danach
  if(!n){n=B(N);if(!n.exists)Object.assign(n,db.settings.vorlage)}
