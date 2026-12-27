@@ -53,7 +53,7 @@ try{leistenfarbe(JSON.parse(localStorage.getItem('alltag-farbe'))||{})}catch(e){
 <script>
 'use strict';
 /* Hülle um Finanzen und Balance: beide laufen unverändert mit ihrem eigenen Speicher, hier gibt es nur Wechsel, Angleichen und gemeinsames Sichern */
-const VERSION=8,UIK='alltag-app';
+const VERSION=9,UIK='alltag-app';
 const APPS={finanzen:{n:'Finanzen',src:'../index.html',key:'finanzen-app-v1',datei:'Finanzen-Daten.json',ok:d=>d.app==='finanzen'&&Array.isArray(d.entries)},
  balance:{n:'Sport',src:'../../balance/index.html',key:'balance-v1',datei:'Balance-Daten.json',ok:d=>d.app==='balance'&&Array.isArray(d.trainings)}};
 const $=s=>document.querySelector(s),fr=n=>$('#f-'+n),win=n=>fr(n).contentWindow,ready={};
@@ -89,6 +89,9 @@ html.creme :is(.navhead,.kopfz) .wahl{font-family:Newsreader,Georgia,serif;font-
  .top,header.top{padding:0!important}header.top{margin-bottom:10px}
  header.top h1,.top h1{line-height:1.15!important;margin:0!important}header.top .datum+h1{margin-top:5px!important}
  .fab{right:32px!important;bottom:calc(var(--si-bottom,0px) + 30px)!important}
+ /* Sport so breit wie Finanzen */
+ main,.top,.sync{max-width:none!important}main{padding:4px 40px 80px!important}main .dcols{gap:16px}main .dstats{gap:16px;margin-bottom:16px}main .chart{max-width:none}main .card:has(>svg.chart):not(.dg .card){max-width:520px}main .btnrow:has(>:only-child){max-width:260px}.top{margin-bottom:10px!important}main .btnrow{max-width:520px}main .daynav{max-width:420px;margin-left:-10px!important}main .seg{max-width:460px}
+ html:not([data-leiste=links]) main{max-width:1240px!important}html:not([data-leiste=links]) header:not(.top)>.top{max-width:1160px!important}
  /* links: Karte mit Abstand zum Rand */
  html[data-leiste=links] nav{left:16px!important;top:calc(var(--si-top,0px) + 16px)!important;bottom:calc(var(--si-bottom,0px) + 16px)!important;right:auto!important;width:226px!important;padding:16px 12px 12px!important;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:26px!important;box-shadow:var(--schatten);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  html[data-leiste=links] .navhead{display:flex!important;justify-content:space-between!important;padding:0 2px 14px 12px!important}
@@ -97,7 +100,7 @@ html.creme :is(.navhead,.kopfz) .wahl{font-family:Newsreader,Georgia,serif;font-
  html[data-leiste=links] :is(.app,header:not(.top),main){margin-left:242px!important}html[data-leiste=links] :is(.app){padding-left:32px!important;padding-right:32px!important}html[data-leiste=links] :is(header:not(.top),main){padding-left:32px!important;padding-right:32px!important}
  /* oben, unten, aus: Zeile mit Kapseln, darunter die Überschrift */
  html:not([data-leiste=links]) .navhead{display:none!important}
- html:not([data-leiste=links]) :is(.app,header:not(.top)){margin-left:0!important}
+ html:not([data-leiste=links]) header:not(.top){margin-left:0!important}
  html:not([data-leiste=links]) .app{max-width:1240px!important;margin:0 auto!important}
  html:not([data-leiste=links]) :is(header:not(.top)>.top,main){margin-left:auto!important;margin-right:auto!important}
  html:not([data-leiste=links]) :is(header.top,.top){flex-wrap:wrap;gap:0!important;align-items:center}
@@ -116,6 +119,7 @@ html.creme :is(.navhead,.kopfz) .wahl{font-family:Newsreader,Georgia,serif;font-
  html[data-leiste=unten] nav [data-tab]{flex:none!important;flex-direction:column!important;gap:2px!important;width:82px!important;max-width:none!important;height:52px!important;padding:0!important;font-size:11.5px!important;justify-content:center!important;align-items:center!important;border-radius:26px!important}html[data-leiste=unten] nav [data-tab] .i{height:22px!important}html[data-leiste=unten] nav [data-tab] svg{width:21px!important;height:21px!important}
  html[data-leiste=unten] :is(.app,main){padding-bottom:calc(var(--si-bottom,0px) + 130px)!important}html[data-leiste=unten] .toast{bottom:calc(var(--si-bottom,0px) + 104px)!important}
 }
+@media(min-width:1100px){main .dcols{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(min-width:760px) and (max-width:1099px){
  html[data-leiste=links] nav{width:200px!important}html[data-leiste=links] :is(.app,header:not(.top),main){margin-left:216px!important}html[data-leiste=links] :is(.app,header:not(.top),main){padding-left:26px!important;padding-right:26px!important}
  html[data-leiste=links] .acct .big{font-size:21px!important}
@@ -199,15 +203,17 @@ async function sichern(einzeln){const at=new Date().toISOString(),G=win('finanze
  if(!L.length){toast('Noch keine Daten zum Sichern');return}
  const bs=jget(BK),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),ahnen=bs?[...(bs.ahnen||[]),bs.id].slice(-60):[];
  const files=!einzeln?[new File([JSON.stringify({app:'balance-alles',version:2,id,ahnen,exportedAt:at,exportedFrom:G,finanzen:f,balance:b})],DATEI,{type:'application/json'})]:L.map(([n,d])=>new File([JSON.stringify(d)],APPS[n].datei,{type:'application/json'}));
- try{if(einzeln&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files}))await navigator.share({files});
+ let geteilt=false;
+ try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files}))try{await navigator.share({files});geteilt=true}catch(e){if(e.name==='AbortError')throw e}
+  if(geteilt);
   else for(const x of files){const a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),180000);await new Promise(r=>setTimeout(r,400))}
  }catch(e){if(e.name!=='AbortError')toast('Sichern fehlgeschlagen');return}
  const fertig=()=>{if(!einzeln)try{localStorage.setItem(BK,JSON.stringify({id,ahnen,finanzen:rein(f),balance:rein(b)}))}catch(e){}
   if(f)win('finanzen').eval(`db.sync=db.sync||{};db.sync.lastExport='${at}';lsSet(KEY,JSON.stringify(db));render()`);
   if(b)win('balance').eval(`D.sync.lastExport='${at}';D.sync.exportDevice='${G}';persist();render()`);
   toast('Gesichert')};
- // Auf iPhone und iPad erfährt die App nicht, ob im Speicherfenster abgebrochen wurde. Deshalb kurz nachfragen
- if(!einzeln&&matchMedia('(pointer:coarse)').matches)setTimeout(()=>frage('Hat das Speichern geklappt?','Erst nach „Ja“ gilt alles als gesichert.',[['Ja, gespeichert',fertig,'haupt'],['Nein, abgebrochen',null]]),700);else fertig()}
+ // Das Teilen-Menü meldet einen Abbruch selbst. Nur beim Download auf Touch-Geräten muss die App nachfragen
+ if(!geteilt&&!einzeln&&matchMedia('(pointer:coarse)').matches)setTimeout(()=>frage('Hat das Speichern geklappt?','Erst nach „Ja“ gilt alles als gesichert.',[['Ja, gespeichert',fertig,'haupt'],['Nein, abgebrochen',null]]),700);else fertig()}
 /* ---------- Zusammenführen: Stand hier + Datei, mit dem letzten gemeinsamen Stand (Basis) als Vergleich ---------- */
 const BK='alltag-basis',OHNE=new Set(['sync','updatedAt','exportedAt','exportedFrom']);
 const kan=x=>x===undefined||x===null?'null':Array.isArray(x)?'['+x.map(kan).join()+']':typeof x==='object'?'{'+Object.keys(x).filter(k=>x[k]!==undefined&&x[k]!==null).sort().map(k=>JSON.stringify(k)+':'+kan(x[k])).join()+'}':JSON.stringify(x);
