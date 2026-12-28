@@ -53,7 +53,7 @@ try{leistenfarbe(JSON.parse(localStorage.getItem('alltag-farbe'))||{})}catch(e){
 <script>
 'use strict';
 /* Hülle um Finanzen und Balance: beide laufen unverändert mit ihrem eigenen Speicher, hier gibt es nur Wechsel, Angleichen und gemeinsames Sichern */
-const VERSION=9,UIK='alltag-app';
+const VERSION=10,UIK='alltag-app';
 const APPS={finanzen:{n:'Finanzen',src:'../index.html',key:'finanzen-app-v1',datei:'Finanzen-Daten.json',ok:d=>d.app==='finanzen'&&Array.isArray(d.entries)},
  balance:{n:'Sport',src:'../../balance/index.html',key:'balance-v1',datei:'Balance-Daten.json',ok:d=>d.app==='balance'&&Array.isArray(d.trainings)}};
 const $=s=>document.querySelector(s),fr=n=>$('#f-'+n),win=n=>fr(n).contentWindow,ready={};
@@ -203,8 +203,11 @@ async function sichern(einzeln){const at=new Date().toISOString(),G=win('finanze
  if(!L.length){toast('Noch keine Daten zum Sichern');return}
  const bs=jget(BK),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),ahnen=bs?[...(bs.ahnen||[]),bs.id].slice(-60):[];
  const files=!einzeln?[new File([JSON.stringify({app:'balance-alles',version:2,id,ahnen,exportedAt:at,exportedFrom:G,finanzen:f,balance:b})],DATEI,{type:'application/json'})]:L.map(([n,d])=>new File([JSON.stringify(d)],APPS[n].datei,{type:'application/json'}));
- let geteilt=false;
- try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files}))try{await navigator.share({files});geteilt=true}catch(e){if(e.name==='AbortError')throw e}
+ // iPhone/iPad am Gerät erkennen wie die alte Finanz-App: mit Tastatur oder Trackpad stimmt „pointer:coarse“ nicht immer
+ const ios=win('finanzen').isIOS()||matchMedia('(pointer:coarse)').matches;let geteilt=false;
+ try{if(ios){if(navigator.canShare&&navigator.canShare({files}))for(const w of [window,...['finanzen','balance'].map(win)])if(!geteilt)try{await w.navigator.share({files});geteilt=true}catch(e){if(e.name==='AbortError')throw e}}
+  else if(!einzeln&&window.showSaveFilePicker)try{ // Chrome am Mac: direkt das Speicherfenster, der Ordner bleibt gemerkt
+    const h=await showSaveFilePicker({id:'balance',suggestedName:DATEI,types:[{description:'Balance-Sicherung',accept:{'application/json':['.json']}}]}),s=await h.createWritable();await s.write(files[0]);await s.close();geteilt=true}catch(e){if(e.name!=='SecurityError')throw e}
   if(geteilt);
   else for(const x of files){const a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),180000);await new Promise(r=>setTimeout(r,400))}
  }catch(e){if(e.name!=='AbortError')toast('Sichern fehlgeschlagen');return}
@@ -213,7 +216,7 @@ async function sichern(einzeln){const at=new Date().toISOString(),G=win('finanze
   if(b)win('balance').eval(`D.sync.lastExport='${at}';D.sync.exportDevice='${G}';persist();render()`);
   toast('Gesichert')};
  // Das Teilen-Menü meldet einen Abbruch selbst. Nur beim Download auf Touch-Geräten muss die App nachfragen
- if(!geteilt&&!einzeln&&matchMedia('(pointer:coarse)').matches)setTimeout(()=>frage('Hat das Speichern geklappt?','Erst nach „Ja“ gilt alles als gesichert.',[['Ja, gespeichert',fertig,'haupt'],['Nein, abgebrochen',null]]),700);else fertig()}
+ if(!geteilt&&!einzeln&&ios)setTimeout(()=>frage('Hat das Speichern geklappt?','Erst nach „Ja“ gilt alles als gesichert.',[['Ja, gespeichert',fertig,'haupt'],['Nein, abgebrochen',null]]),700);else fertig()}
 /* ---------- Zusammenführen: Stand hier + Datei, mit dem letzten gemeinsamen Stand (Basis) als Vergleich ---------- */
 const BK='alltag-basis',OHNE=new Set(['sync','updatedAt','exportedAt','exportedFrom']);
 const kan=x=>x===undefined||x===null?'null':Array.isArray(x)?'['+x.map(kan).join()+']':typeof x==='object'?'{'+Object.keys(x).filter(k=>x[k]!==undefined&&x[k]!==null).sort().map(k=>JSON.stringify(k)+':'+kan(x[k])).join()+'}':JSON.stringify(x);
