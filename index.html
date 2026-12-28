@@ -341,10 +341,10 @@ nav.tabs button.on{color:var(--accent)}
 @font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
 html.creme body{font-family:Figtree,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 html.creme .notebox{font-family:inherit}
-html.creme{--bg:#fcf7f3;--card:#ffffff;--card2:#f8f2ec;--ink:#1c1b19;--ink2:#5f5a55;--ink3:#77716b;--line:#efe7df;--knopf:#1c1b19;--knopftext:#fff;
-  --ring-bleibt:color-mix(in srgb,var(--accent) 72%,#fff);--ring-leer:#ede4db;--shadow:none;--tab:rgba(255,252,249,.9);--serif:Newsreader,ui-serif,"New York",Georgia,"Times New Roman",serif}
-@media (prefers-color-scheme: dark){html.creme{--bg:#171513;--card:#211e1b;--card2:#2a2623;--ink:#f5efe9;--ink2:#bdb4ab;--ink3:#978e85;--line:#352f2a;--knopf:#f5efe9;--knopftext:#1c1b19;
-  --ring-bleibt:var(--accent);--ring-leer:#352f2a;--shadow:none;--tab:rgba(33,30,27,.9)}}
+html.creme{--bg:#f8f7f3;--card:#ffffff;--card2:#f2f1ec;--ink:#1c1b19;--ink2:#5f5a55;--ink3:#77716b;--line:#e8e6df;--knopf:#1c1b19;--knopftext:#fff;
+  --ring-bleibt:color-mix(in srgb,var(--accent) 72%,#fff);--ring-leer:#e5e3db;--shadow:none;--tab:rgba(253,253,250,.9);--serif:Newsreader,ui-serif,"New York",Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme: dark){html.creme{--bg:#151513;--card:#1f1f1c;--card2:#282825;--ink:#f5efe9;--ink2:#bdb4ab;--ink3:#978e85;--line:#33332f;--knopf:#f5efe9;--knopftext:#1c1b19;
+  --ring-bleibt:var(--accent);--ring-leer:#33332f;--shadow:none;--tab:rgba(31,31,28,.9)}}
 html.creme :is(header.top h1,.navhead span,.sheet .sh h2,.welcome h2,.acct .big,.stat .v,.kpi .v,.scard .st,.bigamt input,.ntitle){font-family:var(--serif);font-weight:400;letter-spacing:-.035em}
 html.creme .syncrow{margin-bottom:12px}
 html.creme .monthbar{margin-top:0}
@@ -431,11 +431,11 @@ function modusHtml(c){return[['auto','Automatisch'],['hell','Hell'],['dunkel','D
 document.addEventListener('click',e=>{const b=e.target.closest('[data-modus]');if(!b)return;try{localStorage.setItem(MODUS_KEY,b.dataset.modus)}catch(x){}applyModus();
  document.querySelectorAll('[data-modus]').forEach(x=>{const on=x.dataset.modus===modus();x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
 /* Stil: klassisch oder creme. Gilt wie der Modus nur fuer dieses Geraet */
-const VERSION=53;
+const VERSION=54;
 const STIL_KEY='finanzen-stil';
 function stil(){try{return localStorage.getItem(STIL_KEY)==='creme'?'creme':'klassisch'}catch(e){return'klassisch'}}
 function applyStil(){const c=stil()==='creme';document.documentElement.classList.toggle('creme',c);
- document.querySelectorAll('meta[name=theme-color][media]').forEach(e=>{e.dataset.c=/dark/.test(e.media)?(c?'#171513':'#131614'):(c?'#fcf7f3':'#f4f2ee');e.content=e.dataset.c});applyModus()}
+ document.querySelectorAll('meta[name=theme-color][media]').forEach(e=>{e.dataset.c=/dark/.test(e.media)?(c?'#151513':'#131614'):(c?'#f8f7f3':'#f4f2ee');e.content=e.dataset.c});applyModus()}
 function stilHtml(){return[['klassisch','Klassisch'],['creme','Creme']].map(([k,l])=>`<button type="button" class="${stil()===k?'on':''}" data-stil="${k}" aria-pressed="${stil()===k}">${l}</button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stil]');if(!b)return;try{localStorage.setItem(STIL_KEY,b.dataset.stil)}catch(x){}applyStil();render();
  document.querySelectorAll('[data-stil]').forEach(x=>{const on=x.dataset.stil===stil();x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
